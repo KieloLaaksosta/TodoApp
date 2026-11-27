@@ -4,7 +4,8 @@ CREATE TABLE latex_references (
   reference_type TEXT NOT NULL,
   title TEXT NOT NULL,
   author TEXT,
-  year INTEGER
+  year INTEGER,
+  publisher TEXT
 );
 
 CREATE TABLE books  (
