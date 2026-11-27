@@ -9,6 +9,9 @@ def _create_form(
     author="Bill Wat",
     year="1405",
     publisher="Otava",
+    journal=None,
+    volume=None,
+    pages=None,
 ):
     return {
         "bibtex_key": bibtex_key,
@@ -17,6 +20,9 @@ def _create_form(
         "author": author,
         "year": year,
         "publisher": publisher,
+        "journal": journal,
+        "volume": volume,
+        "pages": pages,
     }
 
 class TestReferenceValidation(unittest.TestCase):
@@ -28,6 +34,52 @@ class TestReferenceValidation(unittest.TestCase):
         self.assertEqual(ref.author, "Bill Wat")
         self.assertEqual(ref.year, 1405)
         self.assertEqual(ref.publisher, "Otava")
+        self.assertIsNone(ref.journal)
+        self.assertIsNone(ref.volume)
+        self.assertIsNone(ref.pages)
+
+    def test_from_form_valid_article(self):
+        ref = Reference.from_form(_create_form(
+            reference_type="article",
+            publisher=None,
+            journal="Journal of Testing",
+            volume="12",
+            pages="20-30",
+        ))
+
+        self.assertEqual(ref.type, "article")
+        self.assertIsNone(ref.publisher)
+        self.assertEqual(ref.journal, "Journal of Testing")
+        self.assertEqual(ref.volume, "12")
+        self.assertEqual(ref.pages, "20-30")
+
+    def test_from_form_article_metadata_is_stripped(self):
+        ref = Reference.from_form(_create_form(
+            reference_type="article",
+            publisher=None,
+            journal=" Journal of Testing ",
+            volume=" 12 ",
+            pages=" 20-30 ",
+        ))
+
+        self.assertEqual(ref.journal, "Journal of Testing")
+        self.assertEqual(ref.volume, "12")
+        self.assertEqual(ref.pages, "20-30")
+
+    def test_from_form_article_metadata_is_required(self):
+        for field in ("journal", "volume", "pages"):
+            for value in (None, "  "):
+                with self.subTest(field=field, value=value):
+                    form = _create_form(
+                        reference_type="article",
+                        publisher=None,
+                        journal="Journal of Testing",
+                        volume="12",
+                        pages="20-30",
+                    )
+                    form[field] = value
+                    with self.assertRaises(ReferenceValidationError):
+                        Reference.from_form(form)
         
     def test_from_form_strips(self):
         ref = Reference.from_form(_create_form(bibtex_key="    \t\n KEY_of:greate-people123  \t\r\n "))
@@ -64,6 +116,9 @@ class TestReferenceValidation(unittest.TestCase):
             {"title": "A" * 256},
             {"author": "A" * 256},
             {"publisher": "P" * 256},
+            {"reference_type": "article", "publisher": None, "journal": "J" * 256},
+            {"reference_type": "article", "publisher": None, "volume": "V" * 256},
+            {"reference_type": "article", "publisher": None, "pages": "P" * 256},
         ]
         for kwargs in cases:
             with self.subTest(kwargs=kwargs):
