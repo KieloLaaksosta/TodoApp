@@ -4,14 +4,6 @@
 
 {% block content %}
 
-{% with messages = get_flashed_messages() %}
-{% if messages %}
-{% for message in messages %}
-<p class="flash-message" role="alert">{{ message }}</p>
-{% endfor %}
-{% endif %}
-{% endwith %}
-
 <script>
   const flashMessages = document.querySelectorAll(".flash-message");
 
@@ -22,8 +14,6 @@
   });
 </script>
 
-
-<div class="content-wrapper">
   <div class="nav-container">
     <a href="/new_reference" class="nav-button">
       <span class="plus">+</span>
@@ -83,6 +73,5 @@
       {% endfor %}
     </tbody>
   </table>
-</div>
 
 {% endblock %}

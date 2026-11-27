@@ -11,7 +11,19 @@
     <h1>Reference helper</h1>
     </div>
 
+    {% with messages = get_flashed_messages() %}
+    {% if messages %}
+    {% for message in messages %}
+    <p class="flash-message" role="alert">{{ message }}</p>
+    {% endfor %}
+    {% endif %}
+    {% endwith %}
+
+    <div class="content-wrapper">
+
     {% block content %}{% endblock %}
+
+    </div>
 </body>
 
 </html>
