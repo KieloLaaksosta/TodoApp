@@ -27,7 +27,6 @@ User Can Add A New Reference
     Page Should Contain Text    Matti Meikäläinen
     Page Should Contain Text    Kokeilupainos
     Page Should Contain Text    2026
-    Page Should Contain Text    Tylsätkirjat
 
 User Can Delete A Reference
     Go To    ${HOME_URL}

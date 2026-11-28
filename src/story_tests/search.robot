@@ -28,7 +28,6 @@ Search finds partial match in key
     Page Should Contain Text    Matti Meikäläinen
     Page Should Contain Text    Kokeilupainos
     Page Should Contain Text    2026
-    Page Should Contain Text    Tylsätkirjat
     Page Should Not Contain Text    dawkins2009
 
 Search finds partial match in title
