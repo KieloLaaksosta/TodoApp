@@ -33,25 +33,6 @@ class TestAddReferenceBook(unittest.TestCase):
         fake_session.rollback.assert_called_once()
         fake_session.commit.assert_not_called()
 
-    @patch("repositories.reference_repository.db.session")
-    def test_update_reference_success(self, fake_session):
-        update_reference(self.fake_reference, "oldkey")
-
-        self.assertEqual(fake_session.execute.call_args.args[1]["old_key"], "oldkey")
-
-        fake_session.execute.assert_called_once()
-        fake_session.commit.assert_called_once()
-        fake_session.rollback.assert_not_called()
-
-    @patch("repositories.reference_repository.db.session")
-    def test_update_reference_with_integrity_error(self, fake_session):
-        fake_session.execute.side_effect= IntegrityError(None, None, None)
-
-        with self.assertRaises(ValueError):
-            update_reference(self.fake_reference, "oldkey")
-
-        fake_session.rollback.assert_called_once()
-        fake_session.commit.assert_not_called()
 
 class TestAddReferenceArticle(unittest.TestCase):
     def setUp(self):
@@ -100,9 +81,10 @@ class TestUpdateReference(unittest.TestCase):
     def test_update_reference_success(self, fake_session):
         update_reference(self.fake_reference, "oldkey")
 
-        self.assertEqual(fake_session.execute.call_args.args[1]["old_key"], "oldkey")
+        self.assertEqual(fake_session.execute.call_args_list[0].args[1]["old_key"],"oldkey",)
 
-        fake_session.execute.assert_called_once()
+        fake_session.execute.assert_called()
+        self.assertEqual(fake_session.execute.call_count, 2)
         fake_session.commit.assert_called_once()
         fake_session.rollback.assert_not_called()
 
