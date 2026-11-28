@@ -58,7 +58,6 @@ User Can Edit Reference
     Click    text=Add new reference
     
     Fill Field    bibtex_key      meikalainen123
-    Select Value  reference_type  book
     Fill Field    author          Matti Meikäläinen
     Fill Field    title           Kokeilupainos
     Fill Field    year            2026
@@ -75,7 +74,6 @@ User Can Edit Reference
     Clear Field    publisher
 
     Fill Field    bibtex_key      Martin09
-    Select Value  reference_type  book
     Fill Field    author          Martin, Robert
     Fill Field    title           Clean Code
     Fill Field    year            2008

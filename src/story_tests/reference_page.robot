@@ -29,7 +29,6 @@ User Can Edit Reference
     Clear Field    publisher
 
     Fill Field    bibtex_key      newkey
-    Select Value  reference_type  book
     Fill Field    author          newauthor
     Fill Field    title           newtitle
     Fill Field    year            2025
