@@ -53,6 +53,38 @@ class TestAddReferenceBook(unittest.TestCase):
         fake_session.rollback.assert_called_once()
         fake_session.commit.assert_not_called()
 
+class TestAddReferenceArticle(unittest.TestCase):
+    def setUp(self):
+        self.fake_reference = Mock(
+            key="jdsfjijff3842",
+            type="article",
+            title="Testing Software",
+            author="Ada Lovelace",
+            year=2024,
+            journal="Journal of Testing",
+            volume="12",
+            pages="20-30",
+        )
+
+    @patch("repositories.reference_repository.db.session")
+    def test_add_reference_success(self, fake_session):
+        result = add_reference(self.fake_reference)
+
+        self.assertEqual(fake_session.execute.call_count, 2)
+        fake_session.commit.assert_called_once()
+        fake_session.rollback.assert_not_called()
+        self.assertIsNone(result)
+
+    @patch("repositories.reference_repository.db.session")
+    def test_add_reference_with_integrity_error(self, fake_session):
+        fake_session.execute.side_effect = IntegrityError(None, None, None)
+
+        with self.assertRaises(ValueError):
+            add_reference(self.fake_reference)
+
+        fake_session.rollback.assert_called_once()
+        fake_session.commit.assert_not_called()
+
 class TestUpdateReference(unittest.TestCase):
     def setUp(self):
         self.fake_reference = Mock(
