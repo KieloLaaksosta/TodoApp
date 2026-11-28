@@ -3,7 +3,7 @@ from unittest.mock import Mock, patch
 from sqlalchemy.exc import IntegrityError
 from repositories.reference_repository import add_reference, update_reference
 
-class TestUpdateReference(unittest.TestCase):
+class TestAddReferenceBook(unittest.TestCase):
     def setUp(self):
         self.fake_reference = Mock(
             key="jdsfjijff3842",
@@ -18,7 +18,7 @@ class TestUpdateReference(unittest.TestCase):
     def test_add_reference_success(self, fake_session):
         result = add_reference(self.fake_reference)
 
-        fake_session.execute.assert_called_once()
+        self.assertEqual(fake_session.execute.call_count, 2)
         fake_session.commit.assert_called_once()
         fake_session.rollback.assert_not_called()
         self.assertIsNone(result)
