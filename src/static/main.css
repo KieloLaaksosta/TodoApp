@@ -56,7 +56,7 @@ h1 {
   justify-content: center;
 }
 
-/* For navigation bar and its button and effects */
+/* Navigation bar and its button and effects */
 
 .nav-container {
   width: 75%;
@@ -86,6 +86,7 @@ h1 {
   background-color: var(--green);
 }
 
+/* Plus symbol inside the navigation button */
 .plus {
   display: inline-flex;
   align-items: center;
@@ -100,6 +101,8 @@ h1 {
   font-size: 1.5rem;
   line-height: 1;
 }
+
+/* Table */
 
 table {
   width: 75%;
@@ -127,7 +130,7 @@ thead th {
 
 th,
 td {
-  vertical-align: top;
+  vertical-align: center;
   padding: clamp(0.5rem, 1vw, 1.5rem);
   text-align: center;
   overflow-wrap: anywhere;
@@ -149,6 +152,8 @@ tbody tr:nth-of-type(even) {
 tbody tr:hover {
   background-color: var(--green);
 }
+
+/* Form and its fields */
 
 .form-container {
   width: 60%;
@@ -196,6 +201,7 @@ tbody tr:hover {
   border-color: var(--green);
 }
 
+/* Used for actions like submit and cancel in form */
 .form-actions {
   display: flex;
   justify-content: center;
@@ -235,6 +241,7 @@ tbody tr:hover {
   background-color: var(--green);
 }
 
+/* Bibtex form */
 .bibtex-form {
   width: 50%;
   background-color: var(--lightgreen);
@@ -244,6 +251,7 @@ tbody tr:hover {
   margin: 2rem auto;
 }
 
+/* Flash message */
 .flash-message {
   width: 100%;
   max-width: 1800px;
@@ -292,4 +300,24 @@ tbody tr:hover {
   margin: 0;
   padding: 0.45rem 1.1rem;
   white-space: nowrap;
+}
+
+/* Description list */
+dl {
+  display: grid;
+  grid-gap: 1.5rem 5rem;
+  grid-template-columns: max-content
+}
+
+dt,dd {
+  font-size: var(--font-size-content);
+}
+
+dt {
+  font-weight: 600;
+}
+
+dd {
+  margin:0;
+  grid-column-start: 2;
 }
