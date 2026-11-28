@@ -97,3 +97,38 @@ class TestUpdateReference(unittest.TestCase):
 
         fake_session.rollback.assert_called_once()
         fake_session.commit.assert_not_called()
+
+class TestUpdateReferenceArticle(unittest.TestCase):
+    def setUp(self):
+        self.fake_reference = Mock(
+            key="jdsfjijff3842",
+            type="article",
+            title="Testing Software",
+            author="Ada Lovelace",
+            year=2024,
+            journal="Journal of Testing",
+            volume="12",
+            pages="20-30",
+        )
+
+    @patch("repositories.reference_repository.db.session")
+    def test_update_article_success(self, fake_session):
+        update_reference(self.fake_reference, "oldkey")
+
+        self.assertEqual(fake_session.execute.call_count, 2)
+        article_params = fake_session.execute.call_args_list[1].args[1]
+        self.assertEqual(article_params["journal"], "Journal of Testing")
+        self.assertEqual(article_params["volume"], "12")
+        self.assertEqual(article_params["pages"], "20-30")
+        fake_session.commit.assert_called_once()
+        fake_session.rollback.assert_not_called()
+
+    @patch("repositories.reference_repository.db.session")
+    def test_update_reference_article_with_integrity_error(self, fake_session):
+        fake_session.execute.side_effect= IntegrityError(None, None, None)
+
+        with self.assertRaises(ValueError):
+            update_reference(self.fake_reference, "oldkey")
+
+        fake_session.rollback.assert_called_once()
+        fake_session.commit.assert_not_called()

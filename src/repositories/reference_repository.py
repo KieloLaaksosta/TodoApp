@@ -107,8 +107,6 @@ def search_references(search : str):
         OR CAST(lr.year AS TEXT) LIKE :search
     """)
 
-    # XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
-
     formated_search = format_like_pattern(search)
     result = db.session.execute(sql, {"search": formated_search}).mappings().all()
 
