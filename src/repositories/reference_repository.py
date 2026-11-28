@@ -29,7 +29,7 @@ def add_reference(reference: Reference):
         VALUES (:bibtex_key, :reference_type, :title, :author, :year, :publisher)
     """)
     try:
-        db.session.execute(
+        result = db.session.execute(
             sql,
             {
                 "bibtex_key": reference.key,
@@ -37,9 +37,34 @@ def add_reference(reference: Reference):
                 "title": reference.title,
                 "author": reference.author,
                 "year": reference.year,
-                "publisher": reference.publisher,
+                "publisher": reference.publisher,      # to be removed later, publisher included for now for backwards compatibility
             },
         )
+        if reference.type == "book":
+            db.session.execute(
+                text("""
+                    INSERT INTO books (reference_id, publisher)
+                    VALUES (:reference_id, :publisher)
+                """),
+                {
+                    "reference_id": result.lastrowid,
+                    "publisher": reference.publisher,
+                },
+            )
+        elif reference.type == "article":
+            db.session.execute(
+                text("""
+                    INSERT INTO articles (reference_id, journal, volume, pages)
+                    VALUES (:reference_id, :journal, :volume, :pages)
+                """),
+                {
+                    "reference_id": result.lastrowid,
+                    "journal": reference.journal,
+                    "volume": reference.volume,
+                    "pages": reference.pages,
+                },
+            )
+
         db.session.commit()
     except IntegrityError as e:
         db.session.rollback()
