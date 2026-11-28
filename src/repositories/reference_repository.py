@@ -37,7 +37,7 @@ def add_reference(reference: Reference):
                 "title": reference.title,
                 "author": reference.author,
                 "year": reference.year,
-                "publisher": reference.publisher,      # to be removed later, publisher included for now for backwards compatibility
+                "publisher": reference.publisher,      # to be removed later (expand/contract)
             },
         )
         if reference.type == "book":
