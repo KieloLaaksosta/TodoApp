@@ -8,18 +8,19 @@
 <div class="form-container">
 
     <form action="/add_reference" method="post">
-        <div class="form-field">
-            <label for="bibtex_key">BibTeX key:</label>
-            <input type="text" id="bibtex_key" name="bibtex_key" pattern="\S+" maxlength="100" required>
-        </div>
 
         <div class="form-field">
             <label for="reference_type">Reference type:</label>
-            <select id="reference_type" name="reference_type">
+            <select id="reference_type" name="reference_type" onchange="changeFields(this.value)">
                 {% for ref_type in ref_types %}
                 <option value="{{ ref_type }}">{{ ref_type }}</option>
                 {% endfor %}
             </select>
+        </div>
+
+        <div class="form-field">
+            <label for="bibtex_key">BibTeX key:</label>
+            <input type="text" id="bibtex_key" name="bibtex_key" pattern="\S+" maxlength="100" required>
         </div>
 
         <div class="form-field">
@@ -37,9 +38,24 @@
             <input type="number" id="year" name="year" min="1" max="{{ current_year }}" required>
         </div>
 
-        <div class="form-field">
+        <div class="form-field" data-ref-type="book">
             <label for="publisher">Publisher:</label>
             <input type="text" id="publisher" name="publisher" maxlength="255" required>
+        </div>
+
+        <div class="form-field" data-ref-type="article">
+            <div class="form-field">
+                <label for="journal">Journal:</label>
+                <input id="journal" name="journal" required>
+            </div>
+            <div class="form-field">
+                <label for="volume">Volume:</label>
+                <input id="volume" name="volume" required>
+            </div>
+            <div class="form-field">
+                <label for="pages">Pages:</label>
+                <input id="pages" name="pages" required>
+            </div>
         </div>
 
         <div class="form-actions">
@@ -51,5 +67,21 @@
     </form>
 
 </div>
+
+<script>
+function changeFields(selectedType)   {
+    document.querySelectorAll("[data-ref-type]").forEach(element => {
+        const active = element.dataset.refType === selectedType;
+        element.hidden = !active;
+        element.querySelectorAll("input").forEach(input => {
+            input.disabled = !active;
+            input.required = active;
+        });
+    });
+}
+
+changeFields(document.getElementById("reference_type").value);
+
+</script>
 
 {% endblock %}
