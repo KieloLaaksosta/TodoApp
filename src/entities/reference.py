@@ -93,7 +93,7 @@ def get_year_int(year_str) -> int:
     return year
 
 @dataclass
-class Reference:
+class Reference:        # pylint: disable=too-many-instance-attributes
     type: str
     key: str
     author: str
