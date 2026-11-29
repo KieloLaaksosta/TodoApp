@@ -1,4 +1,4 @@
-[![codecov](https://codecov.io/github/KieloLaaksosta/TodoApp/graph/badge.svg?token=FG1OTY7EIE)](https://codecov.io/github/KieloLaaksosta/ohtuvarasto)
+[![codecov](https://codecov.io/github/KieloLaaksosta/TodoApp/graph/badge.svg?token=FG1OTY7EIE)](https://codecov.io/github/KieloLaaksosta/TodoApp)
 
 # TodoApp
 
