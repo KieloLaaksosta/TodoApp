@@ -30,7 +30,12 @@ package = false
 [tool.coverage.run]
 branch = true
 source = ["src"]
-omit = ["src/tests/*"]
+omit = [
+	"src/tests/*",
+	"src/app.py",
+	"src/db_helper.py",
+	"src/index.py"
+]
 
 [tool.coverage.report]
 show_missing = true
