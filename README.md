@@ -1,3 +1,5 @@
+[![codecov](https://codecov.io/github/KieloLaaksosta/TodoApp/graph/badge.svg?token=FG1OTY7EIE)](https://codecov.io/github/KieloLaaksosta/ohtuvarasto)
+
 # TodoApp
 
 - [Sovellus](https://rohjelmistotuotanto-lahiopetus-2026-8.ext.okd-cs-test-0.k8s.cs.helsinki.fi/)
