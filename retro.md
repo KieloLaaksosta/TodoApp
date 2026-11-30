@@ -50,3 +50,35 @@ sprinttiin 3 parannettavat asiat:
 	- vältetään vahingossa mergehelvettiin joutumista
 - pidetään koodin ylläpidettävyys mielessä
 	- esim. pylint tarkistus ennen committeja
+
+RETROSPEKTIIVI 3
+
+miten edellisessä retrossa mietityt asiat onnistuivat?
+- robot testit:
+	- pääosin onnistunut
+- koodin ajan tasalla pitäminen
+	- mergehelvetiltä säilyttiin
+	- pääosin pushailtu paljon
+- koodin ylläpidettävyys
+	- onnistunut
+
+hyvät asiat
+- asiat ei jääneet viime tippaan
+- täydet pisteet
+- branch nimet olivat lyhyitä
+- kommunikaatio
+
+parannettavaa
+- apua voi kysyä !!!!
+- tasaisempi työnjako
+
+lopetettavien asioiden miettiminen on päätetty lopetettavan
+
+sprinttiin 4 parannettavat asiat:
+- kysytään
+	- apua voi kysyä jos tuntuu vaikealta
+	- tarkennuksiakin voi miettiä yhdessä
+- tarjotaan apua
+	- jos tuntuu liian helpolta, tarjoa kaverille kättä
+- tarkistetaan koodikanta sprintin lopuksi
+
