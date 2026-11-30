@@ -177,6 +177,10 @@ tbody tr:hover {
   gap: 0.5rem;
 }
 
+.form-field[hidden] {
+  display: none;
+}
+
 .form-field label {
   font-weight: 600;
 }

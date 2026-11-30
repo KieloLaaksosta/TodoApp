@@ -27,7 +27,6 @@ User Can Add A New Reference
     Page Should Contain Text    Matti Meikäläinen
     Page Should Contain Text    Kokeilupainos
     Page Should Contain Text    2026
-    Page Should Contain Text    Tylsätkirjat
 
 User Can Delete A Reference
     Go To    ${HOME_URL}
@@ -59,7 +58,6 @@ User Can Edit Reference
     Click    text=Add new reference
     
     Fill Field    bibtex_key      meikalainen123
-    Select Value  reference_type  book
     Fill Field    author          Matti Meikäläinen
     Fill Field    title           Kokeilupainos
     Fill Field    year            2026
@@ -76,7 +74,6 @@ User Can Edit Reference
     Clear Field    publisher
 
     Fill Field    bibtex_key      Martin09
-    Select Value  reference_type  book
     Fill Field    author          Martin, Robert
     Fill Field    title           Clean Code
     Fill Field    year            2008

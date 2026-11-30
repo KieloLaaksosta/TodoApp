@@ -12,11 +12,8 @@
 
         <div class="form-field">
             <label for="reference_type">Reference type:</label>
-            <select id="reference_type" name="reference_type">
-                {% for ref_type in ref_types %}
-                <option value="{{ ref_type }}">{{ ref.type }}</option>
-                {% endfor %}
-            </select>
+            <span>{{ ref.type }}</span>
+            <input type="hidden" name="reference_type" id="reference_type" value="{{ ref.type }}">
         </div>
 
         <div class="form-field">
@@ -34,10 +31,26 @@
             <input type="number" id="year" name="year" min="1" max="{{ current_year }}" value="{{ref.year}}" required>
         </div>
 
-        <div class="form-field">
+        <div class="form-field" data-ref-type="book">
             <label for="publisher">Publisher:</label>
             <input type="text" id="publisher" name="publisher" maxlength="255" value="{{ref.publisher}}" required>
         </div>
+
+        <div class="form-field" data-ref-type="article">
+            <div class="form-field">
+                <label for="journal">Journal:</label>
+                <input id="journal" name="journal" maxlength="255" value="{{ref.journal}}" required>
+            </div>
+            <div class="form-field">
+                <label for="volume">Volume:</label>
+                <input id="volume" name="volume" maxlength="255" value="{{ref.volume}}" required>
+            </div>
+            <div class="form-field">
+                <label for="pages">Pages:</label>
+                <input id="pages" name="pages" maxlength="255" value="{{ref.pages}}" required>
+            </div>
+        </div>
+
 
         <div class="form-actions">
             <a href="/" class="cancel-button">Cancel</a>
@@ -47,5 +60,21 @@
             </button>
         </div>
 </form>
+
+<script>
+function changeFields(selectedType)   {
+    document.querySelectorAll("[data-ref-type]").forEach(element => {
+        const active = element.dataset.refType === selectedType;
+        element.hidden = !active;
+        element.querySelectorAll("input").forEach(input => {
+            input.disabled = !active;
+            input.required = active;
+        });
+    });
+}
+
+changeFields(document.getElementById("reference_type").value);
+
+</script>
 
 {% endblock %}

@@ -5,7 +5,7 @@ MAX_REF_KEY_LEN = 100
 MAX_TEXT_LEN = 255
 MIN_YEAR = 1
 
-REF_TYPES = ["book"]
+REF_TYPES = ["book", "article"]
 KEY_ALLOWED_CHARS = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ012346789.:_-"
 
 class ReferenceValidationError(ValueError):
@@ -17,8 +17,16 @@ def _validate_fields_not_empty(raw):
         "reference_type": "reference type",
         "title": "title",
         "author": "author",
-        "publisher": "publisher",
     }
+    if raw["reference_type"] == "book":
+        required_labels["publisher"] = "publisher"
+    elif raw["reference_type"] == "article":
+        required_labels.update({
+            "journal": "journal",
+            "volume": "volume",
+            "pages": "pages",
+        })
+
     for field, label in required_labels.items():
         if not raw[field]:
             raise ReferenceValidationError(f"Empty {label}.")
@@ -29,9 +37,12 @@ def _validate_field_lengths(raw):
         "title": ("Title", MAX_TEXT_LEN),
         "author": ("Author name", MAX_TEXT_LEN),
         "publisher": ("Publisher name", MAX_TEXT_LEN),
+        "journal": ("Journal name", MAX_TEXT_LEN),
+        "volume": ("Volume", MAX_TEXT_LEN),
+        "pages": ("Pages", MAX_TEXT_LEN),
     }
     for field, (label, limit) in length_limits.items():
-        if len(raw[field]) > limit:
+        if raw[field] is not None and len(raw[field]) > limit:
             raise ReferenceValidationError(f"{label} too long. Maximum: {limit} characters")
 
 def _validate_ref_type(raw):
@@ -53,7 +64,19 @@ def _validate_raw(raw):
     _validate_key_chars(raw)
 
 def _clean_raw(raw):
-    return {key: value.strip() for key, value in raw.items()}
+    optional_fields = {"publisher", "journal", "volume", "pages"}
+    cleaned = {}
+    for key, value in raw.items():
+        if value is None:
+            cleaned[key] = None
+            continue
+
+        value = value.strip()
+        if key in optional_fields and not value:
+            cleaned[key] = None
+        else:
+            cleaned[key] = value
+    return cleaned
 
 def get_year_int(year_str) -> int:
     try:
@@ -70,13 +93,16 @@ def get_year_int(year_str) -> int:
     return year
 
 @dataclass
-class Reference:
+class Reference:        # pylint: disable=too-many-instance-attributes
     type: str
     key: str
     author: str
     title: str
     year: int
-    publisher: str
+    publisher: str | None = None
+    journal: str | None = None
+    volume: str | None = None
+    pages: str | None = None
 
     def __str__(self):
         return f"{self.key}: {self.title} by {self.author}"
@@ -90,8 +116,12 @@ class Reference:
             "author": form.get("author"),
             "year": form.get("year"),
             "publisher": form.get("publisher"),
+            "journal": form.get("journal"),
+            "volume": form.get("volume"),
+            "pages": form.get("pages"),
         }
-        if any(value is None for value in raw.values()):
+        required_fields = ("bibtex_key", "reference_type", "title", "author", "year")
+        if any(raw[field] is None for field in required_fields):
             raise ReferenceValidationError("Missing fields.")
 
         cleaned = _clean_raw(raw)
@@ -104,5 +134,16 @@ class Reference:
             title=cleaned["title"],
             author=cleaned["author"],
             year=year,
-            publisher=cleaned["publisher"],
+            publisher=(
+                cleaned["publisher"] if cleaned["reference_type"] == "book" else None
+            ),
+            journal=(
+                cleaned["journal"] if cleaned["reference_type"] == "article" else None
+            ),
+            volume=(
+                cleaned["volume"] if cleaned["reference_type"] == "article" else None
+            ),
+            pages=(
+                cleaned["pages"] if cleaned["reference_type"] == "article" else None
+            ),
         )

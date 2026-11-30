@@ -12,7 +12,12 @@ def generate_bibtex(references: list):
         bibtex += f"""    author = "{bibtex_proof(ref.author)}",\n"""
         bibtex += f"""    title = "{bibtex_proof(ref.title)}",\n"""
         bibtex += f"""    year = "{ref.year}",\n"""
-        bibtex += f"""    publisher = "{bibtex_proof(ref.publisher)}"\n"""
+        if ref.type == "book":
+            bibtex += f"""    publisher = "{bibtex_proof(ref.publisher)}"\n"""
+        elif ref.type == "article":
+            bibtex += f"""    journal = "{bibtex_proof(ref.journal)}",\n"""
+            bibtex += f"""    volume = "{bibtex_proof(ref.volume)}",\n"""
+            bibtex += f"""    pages = "{bibtex_proof(ref.pages)}"\n"""
         bibtex += "}\n"
         bibtex += "\n"
     return bibtex

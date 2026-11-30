@@ -5,18 +5,32 @@ from config import db
 from entities.reference import Reference
 
 SELECT = """
-    SELECT reference_type, bibtex_key, author, title, year, publisher
-    FROM latex_references
+    SELECT 
+        lr.reference_type, 
+        lr.bibtex_key, 
+        lr.author, 
+        lr.title, 
+        lr.year, 
+        b.publisher,
+        a.journal,
+        a.volume,
+        a.pages
+    FROM latex_references as lr
+    LEFT JOIN books AS b ON b.reference_id = lr.id
+    LEFT JOIN articles AS a ON a.reference_id = lr.id
 """
 
 def _row_to_reference(row) -> Reference:
     return Reference(
-        row["reference_type"],
-        row["bibtex_key"],
-        row["author"],
-        row["title"],
-        row["year"],
-        row["publisher"],
+        type=row["reference_type"],
+        key=row["bibtex_key"],
+        author=row["author"],
+        title=row["title"],
+        year=row["year"],
+        publisher=row["publisher"],
+        journal=row["journal"],
+        volume=row["volume"],
+        pages=row["pages"],
     )
 
 def get_references():
@@ -29,7 +43,7 @@ def add_reference(reference: Reference):
         VALUES (:bibtex_key, :reference_type, :title, :author, :year, :publisher)
     """)
     try:
-        db.session.execute(
+        result = db.session.execute(
             sql,
             {
                 "bibtex_key": reference.key,
@@ -37,9 +51,34 @@ def add_reference(reference: Reference):
                 "title": reference.title,
                 "author": reference.author,
                 "year": reference.year,
-                "publisher": reference.publisher,
+                "publisher": reference.publisher,      # to be removed later (expand/contract)
             },
         )
+        if reference.type == "book":
+            db.session.execute(
+                text("""
+                    INSERT INTO books (reference_id, publisher)
+                    VALUES (:reference_id, :publisher)
+                """),
+                {
+                    "reference_id": result.lastrowid,
+                    "publisher": reference.publisher,
+                },
+            )
+        elif reference.type == "article":
+            db.session.execute(
+                text("""
+                    INSERT INTO articles (reference_id, journal, volume, pages)
+                    VALUES (:reference_id, :journal, :volume, :pages)
+                """),
+                {
+                    "reference_id": result.lastrowid,
+                    "journal": reference.journal,
+                    "volume": reference.volume,
+                    "pages": reference.pages,
+                },
+            )
+
         db.session.commit()
     except IntegrityError as e:
         db.session.rollback()
@@ -57,12 +96,15 @@ def format_like_pattern(search: str) -> str:
 def search_references(search : str):
     sql = text(f"""
         {SELECT}
-        WHERE reference_type LIKE :search
-        OR bibtex_key LIKE :search
-        OR author LIKE :search
-        OR title LIKE :search
-        OR publisher LIKE :search
-        OR CAST(year AS TEXT) LIKE :search
+        WHERE lr.reference_type LIKE :search
+        OR lr.bibtex_key LIKE :search
+        OR lr.author LIKE :search
+        OR lr.title LIKE :search
+        OR b.publisher LIKE :search
+        OR a.journal LIKE :search
+        OR a.volume LIKE :search
+        OR a.pages LIKE :search
+        OR CAST(lr.year AS TEXT) LIKE :search
     """)
 
     formated_search = format_like_pattern(search)
@@ -71,7 +113,7 @@ def search_references(search : str):
     return [_row_to_reference(row) for row in result]
 
 def get_reference(ref_key: str):
-    sql = text(f"{SELECT} WHERE bibtex_key = :ref_key")
+    sql = text(f"{SELECT} WHERE lr.bibtex_key = :ref_key")
     row = db.session.execute(sql, {"ref_key": ref_key}).mappings().fetchone()
     if row is None:
         return None
@@ -84,8 +126,7 @@ def update_reference(reference: Reference, old_key):
             reference_type = :reference_type,
             title = :title,
             author = :author,
-            year = :year,
-            publisher = :publisher
+            year = :year
         WHERE bibtex_key = :old_key
     """)
     try:
@@ -97,10 +138,46 @@ def update_reference(reference: Reference, old_key):
                 "title": reference.title,
                 "author": reference.author,
                 "year": reference.year,
-                "publisher": reference.publisher,
                 "old_key": old_key,
             },
         )
+
+        if reference.type == "book":
+            db.session.execute(
+                text("""
+                    UPDATE books
+                    SET publisher = :publisher
+                    WHERE reference_id = (
+                        SELECT id FROM latex_references
+                        WHERE bibtex_key = :bibtex_key
+                    )
+                """),
+                {
+                    "bibtex_key": reference.key,
+                    "publisher": reference.publisher,
+                },
+            )
+        elif reference.type == "article":
+            db.session.execute(
+                text("""
+                    UPDATE articles
+                    SET journal = :journal,
+                        volume = :volume,
+                        pages = :pages
+                    WHERE reference_id = (
+                        SELECT id FROM latex_references
+                        WHERE bibtex_key = :bibtex_key
+                    )
+                """),
+                {
+                    "bibtex_key": reference.key,
+                    "journal": reference.journal,
+                    "volume": reference.volume,
+                    "pages": reference.pages,
+                },
+            )
+
+
         db.session.commit()
     except IntegrityError as e:
         db.session.rollback()
