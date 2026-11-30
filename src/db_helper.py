@@ -9,6 +9,18 @@ def reset_db():
         db.session.execute(sql)
         db.session.commit()
 
+    print("Clearing contents from table books")
+    sql = text("DELETE FROM books")
+    with app.app_context():
+        db.session.execute(sql)
+        db.session.commit()
+
+    print("Clearing contents from table articles")
+    sql = text("DELETE FROM articles")
+    with app.app_context():
+        db.session.execute(sql)
+        db.session.commit()
+
 def tables():
     """Returns all table names from the database"""
     sql = text(
