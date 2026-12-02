@@ -21,6 +21,7 @@
   <caption>Reference list</caption>
   <thead>
     <tr>
+      <th scope="hal"></th>
       <th scope="column">Key</th>
       <th scope="column">Title</th>
       <th scope="column">Author</th>
@@ -33,8 +34,10 @@
   <tbody>
     {% for ref in references %}
     <tr>
-      <th class="truncate" style="max-width:70" scope="row" onclick="window.location='/reference/{{ ref.key }}'">{{
-        ref.key }}</th>
+      <td><input type="checkbox" id="{{ ref.key }}"></td>
+      <th class="truncate" style="max-width:70" scope="row" onclick="window.location='/reference/{{ ref.key }}'">
+        {{ref.key }}
+      </th>
       <td class="truncate" onclick="window.location='/reference/{{ ref.key }}'">{{ ref.title }}</td>
       <td class="truncate" onclick="window.location='/reference/{{ ref.key }}'">{{ ref.author }}</td>
       <td class="truncate" onclick="window.location='/reference/{{ ref.key }}'">{{ ref.type }}</td>
