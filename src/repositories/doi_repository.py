@@ -4,17 +4,44 @@ import json
 def generate_request_url(doi):
     return "https://api.crossref.org/works/"+doi
 
-def get_metadata(request_url):
+def get_json_file(request_url):
     response=requests.get(request_url)
-    json_file=response.json()['message']
-    type=json_file['type'].split('-')[1]
-    title=json_file['title'][0]
-    publisher=json_file['publisher']
-    year=json_file['published']['date-parts'][0][0]
+    return response.json()['message']
 
-    print(f'{type}, {title}, {publisher}, {year}')
+def get_authors(json_file):
+    author_list=json_file['author']
+    authors=[f"{a.get('family','')}, {a.get('given','')}" for a in author_list]
+    return ' and '.join(authors)
+
+def get_optional_fields(type, json_file):
+    if type=='article':
+        return {
+            "journal": json_file.get('container-title',[None])[0],
+            "volume": json_file.get('volume'),
+            "pages": json_file.get('page')
+        }
+    return {}                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    
+        
 
 
-get_metadata("https://api.crossref.org/works/10.1145/2380552.2380613")
+def get_metadata(request_url):
+    json_file=get_json_file(request_url)
+
+    ref_type=json_file['type'].split('-')[1]
+
+    metadata={
+        "type": ref_type,
+        "author": get_authors(json_file),
+        "title": json_file.get('title', [None])[0],
+        "year": json_file.get('published', {}).get('date-parts', [[None]])[0][0],
+        "publisher": json_file.get('publisher')
+    }
+
+    metadata.update(get_optional_fields(ref_type, json_file))
+
+    return metadata
+
+
+print(get_metadata("https://api.crossref.org/works/10.1207/s15430421tip4102_2"))
 
 #python3 src/repositories/doi_repository.py
