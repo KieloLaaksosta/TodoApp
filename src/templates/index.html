@@ -26,43 +26,46 @@
   </div>
 </form>
 
-<table>
-  <caption>Reference list</caption>
-  <thead>
-    <tr>
-      <th scope="hal"></th>
-      <th scope="column">Key</th>
-      <th scope="column">Title</th>
-      <th scope="column">Author</th>
-      <th scope="column">Type</th>
-      <th scope="column">Year</th>
-      <th scope="column"></th>
-      <th scope="column"></th>
-    </tr>
-  </thead>
-  <tbody>
-    {% for ref in references %}
-    <tr>
-      <td><input type="checkbox" id="{{ ref.key }}"></td>
-      <th class="truncate" style="max-width:70" scope="row" onclick="window.location='/reference/{{ ref.key }}'">
-        {{ref.key }}
-      </th>
-      <td class="truncate" onclick="window.location='/reference/{{ ref.key }}'">{{ ref.title }}</td>
-      <td class="truncate" onclick="window.location='/reference/{{ ref.key }}'">{{ ref.author }}</td>
-      <td class="truncate" onclick="window.location='/reference/{{ ref.key }}'">{{ ref.type }}</td>
-      <td class="truncate" onclick="window.location='/reference/{{ ref.key }}'">{{ ref.year }}</td>
-      <td>
-        <a href="/edit_reference/{{ ref.key }}" class="submit-button">Edit</a>
-      </td>
-      <td>
-        <form action="/delete_reference" , method="post" onsubmit="return confirm('Delete this reference?');">
-          <input type="hidden" name="bibtex_key" value="{{ ref.key }}">
-          <button type="submit" class="cancel-button">Delete</button>
-        </form>
-      </td>
-    </tr>
-    {% endfor %}
-  </tbody>
-</table>
+<form action="" method="post">
+  <table>
+    <caption>Reference list</caption>
+    <button type="submit" class="submit-button">
+      <span class="plus">+</span>
+      Generate BibTex
+    </button>
+    <button type="submit" class="submit-button">
+    <span class="plus">x</span>
+      Delete
+    </button>
+    <thead>
+      <tr>
+        <th scope="column"></th>
+        <th scope="column">Key</th>
+        <th scope="column">Title</th>
+        <th scope="column">Author</th>
+        <th scope="column">Type</th>
+        <th scope="column">Year</th>
+        <th scope="column"></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for ref in references %}
+      <tr>
+        <td><input type="checkbox" id="{{ ref.key }}" size="50"></td>
+        <th class="truncate" style="max-width:70" scope="row" onclick="window.location='/reference/{{ ref.key }}'">
+          {{ref.key }}
+        </th>
+        <td class="truncate" onclick="window.location='/reference/{{ ref.key }}'">{{ ref.title }}</td>
+        <td class="truncate" onclick="window.location='/reference/{{ ref.key }}'">{{ ref.author }}</td>
+        <td class="truncate" onclick="window.location='/reference/{{ ref.key }}'">{{ ref.type }}</td>
+        <td class="truncate" onclick="window.location='/reference/{{ ref.key }}'">{{ ref.year }}</td>
+        <td>
+          <a href="/edit_reference/{{ ref.key }}" class="submit-button">Edit</a>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</form>
 
 {% endblock %}
