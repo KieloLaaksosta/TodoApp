@@ -20,21 +20,19 @@ def get_optional_fields(type, json_file):
             "volume": json_file.get('volume'),
             "pages": json_file.get('page')
         }
-    return {}                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    
-        
-
+    if type=='book':
+        return {"publisher": json_file.get('publisher')}                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    
 
 def get_metadata(request_url):
     json_file=get_json_file(request_url)
 
-    ref_type=json_file['type'].split('-')[1]
+    ref_type=json_file['type'].split('-')[-1]
 
     metadata={
         "type": ref_type,
         "author": get_authors(json_file),
         "title": json_file.get('title', [None])[0],
         "year": json_file.get('published', {}).get('date-parts', [[None]])[0][0],
-        "publisher": json_file.get('publisher')
     }
 
     metadata.update(get_optional_fields(ref_type, json_file))
@@ -42,6 +40,6 @@ def get_metadata(request_url):
     return metadata
 
 
-print(get_metadata("https://api.crossref.org/works/10.1207/s15430421tip4102_2"))
+print(get_metadata("https://api.crossref.org/works/10.1007/978-3-030-59706-1"))
 
 #python3 src/repositories/doi_repository.py
