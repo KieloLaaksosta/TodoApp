@@ -52,6 +52,9 @@ User Can Delete Reference
     Page Should Contain Text    Reference 'newkey' was deleted.
     Page Should Not Contain Text    newtitle
 
+User Can Add Optional Description
+    No Operation
+
 *** Keywords ***
 Go To Reference
     [Arguments]    ${title}
