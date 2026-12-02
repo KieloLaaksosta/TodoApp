@@ -136,7 +136,8 @@ def update_reference(reference: Reference, old_key):
             reference_type = :reference_type,
             title = :title,
             author = :author,
-            year = :year
+            year = :year,
+            description = :description
         WHERE bibtex_key = :old_key
     """)
     try:
@@ -148,6 +149,7 @@ def update_reference(reference: Reference, old_key):
                 "title": reference.title,
                 "author": reference.author,
                 "year": reference.year,
+                "description": reference.description,
                 "old_key": old_key,
             },
         )
