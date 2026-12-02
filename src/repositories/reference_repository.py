@@ -11,6 +11,7 @@ SELECT = """
         lr.author, 
         lr.title, 
         lr.year, 
+        lr.description,
         b.publisher,
         a.journal,
         a.volume,
@@ -27,6 +28,7 @@ def _row_to_reference(row) -> Reference:
         author=row["author"],
         title=row["title"],
         year=row["year"],
+        description=row["description"],
         publisher=row["publisher"],
         journal=row["journal"],
         volume=row["volume"],
@@ -82,6 +84,15 @@ def add_reference(reference: Reference):
     except IntegrityError as e:
         db.session.rollback()
         raise ValueError(f"Reference with Bibtex key {reference.key} already exists.") from e
+
+def add_description(bibtex_key: str, description: str):
+    sql = text("""
+        UPDATE latex_references 
+        SET description = :description 
+        WHERE bibtex_key = :bibtex_key
+    """)
+    db.session.execute(sql, {"description": description, "bibtex_key": bibtex_key})
+    db.session.commit()
 
 def delete_reference(bibtex_key: str):
     sql = text("DELETE FROM latex_references WHERE bibtex_key = :bibtex_key")
