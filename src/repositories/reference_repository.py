@@ -41,8 +41,8 @@ def get_references():
 
 def add_reference(reference: Reference):
     sql = text("""
-        INSERT INTO latex_references (bibtex_key, reference_type, title, author, year)
-        VALUES (:bibtex_key, :reference_type, :title, :author, :year)
+        INSERT INTO latex_references (bibtex_key, reference_type, title, author, year, description)
+        VALUES (:bibtex_key, :reference_type, :title, :author, :year, :description)
     """)
     try:
         result = db.session.execute(
@@ -52,7 +52,8 @@ def add_reference(reference: Reference):
                 "reference_type": reference.type,
                 "title": reference.title,
                 "author": reference.author,
-                "year": reference.year
+                "year": reference.year,
+                "description": reference.description
             },
         )
         if reference.type == "book":
