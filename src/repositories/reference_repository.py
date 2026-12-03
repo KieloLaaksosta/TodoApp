@@ -106,6 +106,11 @@ def multi_delete_references(bibtex_keys: list):
         db.session.execute(sql, {"bibtex_key": key})
     db.session.commit()
 
+def delete_all_references():
+    sql = text("DELETE FROM latex_references")
+    db.session.execute(sql)
+    db.session.commit()
+
 def format_like_pattern(search: str) -> str:
     cleaned = " ".join(search.strip().split())
     return f"%{cleaned.replace(' ', '%')}%"

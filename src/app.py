@@ -25,7 +25,8 @@ from repositories.reference_repository import (
     update_reference,
     add_description,
     multi_delete_references,
-    multi_get_references
+    multi_get_references,
+    delete_all_references
 )
 from utils import current_year
 
