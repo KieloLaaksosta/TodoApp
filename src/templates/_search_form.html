@@ -18,7 +18,14 @@
         </div>
     </div>
     <div id="advanced-search" class="advanced-search" {% if not has_advanced %}hidden{% endif %}>
-        <p class="advanced-placeholder">TESTING TESTING</p>
+        <div class="form-field">
+            <label for="reference_type">Reference type:</label>
+            <select id="reference_type" name="reference_type" onchange="changeFields(this.value)">
+                {% for ref_type in ref_types %}
+                <option value="{{ ref_type }}">{{ ref_type }}</option>
+                {% endfor %}
+            </select>
+        </div>
     </div>
 </form>
 
