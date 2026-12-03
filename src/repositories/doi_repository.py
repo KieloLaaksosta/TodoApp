@@ -23,7 +23,9 @@ def get_optional_fields(type, json_file):
     if type=='book':
         return {"publisher": json_file.get('publisher')}                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    
 
-def get_metadata(request_url):
+def get_metadata(doi):
+    request_url=generate_request_url(doi)
+
     json_file=get_json_file(request_url)
 
     ref_type=json_file['type'].split('-')[-1]
@@ -39,7 +41,7 @@ def get_metadata(request_url):
 
     return metadata
 
-
-print(get_metadata("https://api.crossref.org/works/10.1007/978-3-030-59706-1"))
+def parse_metadata(metadata):
+    pass
 
 #python3 src/repositories/doi_repository.py
