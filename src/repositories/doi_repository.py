@@ -46,6 +46,4 @@ def get_metadata(doi):
 
     return metadata
 
-print(get_metadata('10.5555/217826'))
-
 #python3 src/repositories/doi_repository.py

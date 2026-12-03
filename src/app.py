@@ -116,6 +116,10 @@ def update_reference_route():
 @app.route("/parse_metadata", methods=["POST"])
 def parse_metadata_route():
     doi=request.form["doi"]
-    metadata= get_metadata(doi)
+    try:
+        metadata= get_metadata(doi)
+    except ValueError as e:
+        flash(e.args[0])
+        return redirect("/")
 
     return render_template("new_reference.html", current_year=current_year(), ref_types=REF_TYPES, metadata=metadata)
