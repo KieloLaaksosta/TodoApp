@@ -41,7 +41,4 @@ def get_metadata(doi):
 
     return metadata
 
-def parse_metadata(metadata):
-    pass
-
 #python3 src/repositories/doi_repository.py

@@ -1,6 +1,6 @@
 import unittest
 from unittest.mock import Mock
-from repositories.doi_repository import generate_request_url, get_metadata
+from repositories.doi_repository import generate_request_url, get_metadata, parse_metadata
 
 class TestDOIrepository(unittest.TestCase):
     def setUp(self):
@@ -41,6 +41,3 @@ class TestDOIrepository(unittest.TestCase):
         }
 
         self.assertEqual(result, metadata)
-
-        
-
