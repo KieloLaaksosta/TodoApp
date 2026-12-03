@@ -59,7 +59,7 @@ User Can Delete An Article Reference
 
 User Can Navigate To BibTex Page
     Go To    ${HOME_URL}
-    Click    text=Generate BibTex
+    Click    text=Generate BibTeX
     Page Should Contain Text    Download
 
 User Can Edit Reference
