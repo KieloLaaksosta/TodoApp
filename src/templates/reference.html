@@ -34,6 +34,14 @@
         <dd>{{ ref.pages }}</dd>
       {% endif %}
 
+      <dt>Additional info</dt>
+      <dd>
+        <form action="/add_description/{{ ref.key }}" method="post">
+          <textarea name="description" id="description" rows="5" >{{ ref.description or "" }}</textarea>
+          <button class="save-button" type="submit">Save</button>
+        </form>
+      </dd>
+
   </dl>
   </div>
 

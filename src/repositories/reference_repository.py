@@ -11,6 +11,7 @@ SELECT = """
         lr.author, 
         lr.title, 
         lr.year, 
+        lr.description,
         b.publisher,
         a.journal,
         a.volume,
@@ -27,6 +28,7 @@ def _row_to_reference(row) -> Reference:
         author=row["author"],
         title=row["title"],
         year=row["year"],
+        description=row["description"],
         publisher=row["publisher"],
         journal=row["journal"],
         volume=row["volume"],
@@ -39,8 +41,8 @@ def get_references():
 
 def add_reference(reference: Reference):
     sql = text("""
-        INSERT INTO latex_references (bibtex_key, reference_type, title, author, year, publisher)
-        VALUES (:bibtex_key, :reference_type, :title, :author, :year, :publisher)
+        INSERT INTO latex_references (bibtex_key, reference_type, title, author, year, description)
+        VALUES (:bibtex_key, :reference_type, :title, :author, :year, :description)
     """)
     try:
         result = db.session.execute(
@@ -51,7 +53,7 @@ def add_reference(reference: Reference):
                 "title": reference.title,
                 "author": reference.author,
                 "year": reference.year,
-                "publisher": reference.publisher,      # to be removed later (expand/contract)
+                "description": reference.description
             },
         )
         if reference.type == "book":
@@ -83,6 +85,15 @@ def add_reference(reference: Reference):
     except IntegrityError as e:
         db.session.rollback()
         raise ValueError(f"Reference with Bibtex key {reference.key} already exists.") from e
+
+def add_description(bibtex_key: str, description: str):
+    sql = text("""
+        UPDATE latex_references 
+        SET description = :description 
+        WHERE bibtex_key = :bibtex_key
+    """)
+    db.session.execute(sql, {"description": description, "bibtex_key": bibtex_key})
+    db.session.commit()
 
 def delete_reference(bibtex_key: str):
     sql = text("DELETE FROM latex_references WHERE bibtex_key = :bibtex_key")
@@ -126,7 +137,8 @@ def update_reference(reference: Reference, old_key):
             reference_type = :reference_type,
             title = :title,
             author = :author,
-            year = :year
+            year = :year,
+            description = :description
         WHERE bibtex_key = :old_key
     """)
     try:
@@ -138,6 +150,7 @@ def update_reference(reference: Reference, old_key):
                 "title": reference.title,
                 "author": reference.author,
                 "year": reference.year,
+                "description": reference.description,
                 "old_key": old_key,
             },
         )

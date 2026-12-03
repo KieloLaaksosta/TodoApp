@@ -1,7 +1,11 @@
 import unittest
 from unittest.mock import Mock, patch
 from sqlalchemy.exc import IntegrityError
-from repositories.reference_repository import add_reference, update_reference
+from repositories.reference_repository import (
+    add_description,
+    add_reference,
+    update_reference,
+)
 
 class TestAddReferenceBook(unittest.TestCase):
     def setUp(self):
@@ -11,6 +15,7 @@ class TestAddReferenceBook(unittest.TestCase):
             title="The Heidelberg of Bringing",
             author="Bill Wat",
             year=1405,
+            description="A book description",
             publisher="Otava",
         )
 
@@ -19,6 +24,8 @@ class TestAddReferenceBook(unittest.TestCase):
         result = add_reference(self.fake_reference)
 
         self.assertEqual(fake_session.execute.call_count, 2)
+        reference_params = fake_session.execute.call_args_list[0].args[1]
+        self.assertEqual(reference_params["description"], "A book description")
         fake_session.commit.assert_called_once()
         fake_session.rollback.assert_not_called()
         self.assertIsNone(result)
@@ -42,6 +49,7 @@ class TestAddReferenceArticle(unittest.TestCase):
             title="Testing Software",
             author="Ada Lovelace",
             year=2024,
+            description="An article description",
             journal="Journal of Testing",
             volume="12",
             pages="20-30",
@@ -52,6 +60,8 @@ class TestAddReferenceArticle(unittest.TestCase):
         result = add_reference(self.fake_reference)
 
         self.assertEqual(fake_session.execute.call_count, 2)
+        reference_params = fake_session.execute.call_args_list[0].args[1]
+        self.assertEqual(reference_params["description"], "An article description")
         fake_session.commit.assert_called_once()
         fake_session.rollback.assert_not_called()
         self.assertIsNone(result)
@@ -74,6 +84,7 @@ class TestUpdateReference(unittest.TestCase):
             title="The Heidelberg of Bringing",
             author="Bill Wat",
             year=1405,
+            description="An updated description",
             publisher="Otava",
         )
 
@@ -81,7 +92,9 @@ class TestUpdateReference(unittest.TestCase):
     def test_update_reference_success(self, fake_session):
         update_reference(self.fake_reference, "oldkey")
 
-        self.assertEqual(fake_session.execute.call_args_list[0].args[1]["old_key"],"oldkey",)
+        reference_params = fake_session.execute.call_args_list[0].args[1]
+        self.assertEqual(reference_params["old_key"], "oldkey")
+        self.assertEqual(reference_params["description"], "An updated description")
 
         fake_session.execute.assert_called()
         self.assertEqual(fake_session.execute.call_count, 2)
@@ -106,6 +119,7 @@ class TestUpdateReferenceArticle(unittest.TestCase):
             title="Testing Software",
             author="Ada Lovelace",
             year=2024,
+            description="An updated article description",
             journal="Journal of Testing",
             volume="12",
             pages="20-30",
@@ -116,6 +130,10 @@ class TestUpdateReferenceArticle(unittest.TestCase):
         update_reference(self.fake_reference, "oldkey")
 
         self.assertEqual(fake_session.execute.call_count, 2)
+        reference_params = fake_session.execute.call_args_list[0].args[1]
+        self.assertEqual(
+            reference_params["description"], "An updated article description"
+        )
         article_params = fake_session.execute.call_args_list[1].args[1]
         self.assertEqual(article_params["journal"], "Journal of Testing")
         self.assertEqual(article_params["volume"], "12")
@@ -132,3 +150,14 @@ class TestUpdateReferenceArticle(unittest.TestCase):
 
         fake_session.rollback.assert_called_once()
         fake_session.commit.assert_not_called()
+
+
+class TestAddDescription(unittest.TestCase):
+    @patch("repositories.reference_repository.db.session")
+    def test_add_description_success(self, fake_session):
+        add_description("testkey", "A test description")
+
+        params = fake_session.execute.call_args.args[1]
+        self.assertEqual(params["bibtex_key"], "testkey")
+        self.assertEqual(params["description"], "A test description")
+        fake_session.commit.assert_called_once()

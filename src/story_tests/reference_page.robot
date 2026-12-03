@@ -17,6 +17,14 @@ User Can See Data About The Reference
     Page Should Contain Text    testpublisher
     Page Should Contain Text    book
 
+User Can Add Optional Description
+    Fill Field    description    A test description
+    Click    button >> text=Save
+
+    Get Url    ==    ${HOME_URL}/reference/testkey
+
+    Textarea Should Contain    description    A test description
+
 User Can Edit Reference
     Go To Reference    testtitle
 
@@ -33,6 +41,7 @@ User Can Edit Reference
     Fill Field    title           newtitle
     Fill Field    year            2025
     Fill Field    publisher       newpublisher
+    Fill Field    description     Another test description
     
     Click    button >> text=Update reference
 
@@ -41,6 +50,7 @@ User Can Edit Reference
     Page Should Contain Text    newkey
     Page Should Contain Text    newpublisher
     Page Should Contain Text    newtitle
+    Textarea Should Contain     description    Another test description
 
 User Can Delete Reference
     Go To Reference    newtitle
@@ -51,6 +61,7 @@ User Can Delete Reference
     Get Url     ==    ${HOME_URL}/
     Page Should Contain Text    Reference 'newkey' was deleted.
     Page Should Not Contain Text    newtitle
+
 
 *** Keywords ***
 Go To Reference

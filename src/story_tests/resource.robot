@@ -32,6 +32,11 @@ Page Should Not Contain Text
     ${page_text}=    Get Text    body
     Should Not Contain    ${page_text}    ${unexpected_text}
 
+Textarea Should Contain
+    [Arguments]    ${textarea_id}    ${expected_text}
+    ${actual_text}=    Get Property    id=${textarea_id}    value
+    Should Contain    ${actual_text}    ${expected_text}
+
 Fill Field
     [Arguments]    ${field_id}    ${field_text}
     Fill Text    id=${field_id}    ${field_text}
