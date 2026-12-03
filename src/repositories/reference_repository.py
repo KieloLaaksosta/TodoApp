@@ -146,7 +146,7 @@ def multi_get_references(bibtex_keys: list):
     for key in bibtex_keys:
         sql = text(f"{SELECT} WHERE lr.bibtex_key = :ref_key")
         row = db.session.execute(sql, {"ref_key": key}).mappings().fetchone()
-        if row != None:
+        if row is not None:
             references.append(_row_to_reference(row))
     return references
 
