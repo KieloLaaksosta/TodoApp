@@ -33,7 +33,12 @@ def render_home():
     search = request.args.get("search", "")[:255]
     references = search_references(search)
 
-    return render_template("index.html", references=references, search=search)
+    return render_template(
+        "index.html", 
+        references=references, 
+        search=search, 
+        ref_types=REF_TYPES
+    )
 
 @app.route("/new_reference")
 def new_reference():
