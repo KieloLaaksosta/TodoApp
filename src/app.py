@@ -76,7 +76,7 @@ def selection_handler():
         multi_delete_references(selected)
         flash(f"Deleted references {", ".join(selected)}")
         return redirect("/")
-    elif request.form["submit"] == "bibtex":
+    if request.form["submit"] == "bibtex":
         if len(selected) == 0:
             references = get_references()
             bibtex = generate_bibtex(references)
@@ -84,6 +84,8 @@ def selection_handler():
         references = multi_get_references(selected)
         bibtex = generate_bibtex(references)
         return render_template("bibtex.html", bibtex=bibtex)
+    flash("Error")
+    return redirect("/")
 
 @app.route("/bibtex/download")
 def download_bibtex():
