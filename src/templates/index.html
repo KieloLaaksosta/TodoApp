@@ -11,22 +11,22 @@
   </a>
   <a href="/bibtex" class="nav-button">
     <span class="plus">+</span>
-    Generate BibTex
+    Generate BibTeX
   </a>
 </div>
 
 {% include "_search_form.html" %}
 
-<form action="" method="post">
+<form action="/action_handler" method="post">
   <table>
     <caption>Reference list</caption>
-    <button type="submit" class="submit-button">
+    <button type="submit" name="submit" value="bibtex" class="submit-button">
       <span class="plus">+</span>
-      Generate BibTex
+      BibTeX from selected
     </button>
-    <button type="submit" class="submit-button">
-    <span class="plus">x</span>
-      Delete
+    <button type="submit" name="submit" value="delete" class="submit-button">
+      <span class="plus">x</span>
+      Delete selected
     </button>
     <thead>
       <tr>
@@ -42,7 +42,7 @@
     <tbody>
       {% for ref in references %}
       <tr>
-        <td><input type="checkbox" id="{{ ref.key }}" size="50"></td>
+        <td><input type="checkbox" id="{{ ref.key }}" value="{{ ref.key }}" name="selected"></td>
         <th class="truncate" style="max-width:70" scope="row" onclick="window.location='/reference/{{ ref.key }}'">
           {{ref.key }}
         </th>
