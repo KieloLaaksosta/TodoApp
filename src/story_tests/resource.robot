@@ -83,3 +83,10 @@ Open And Configure Browser And Reset Database And Create Test Reference
     Open And Configure Browser
     Reset Database
     Create Book Reference    testkey    book    testauthor    testtitle    2026    testpublisher
+
+Open And Configure Browser And Create Test References
+    Open And Configure Browser
+    Reset Database
+    Create Book Reference    dawkins2009    book    Richard Dawkins    The Greatest Show on Earth: The Evidence for Evolution    2009    Free Press
+    Create Book Reference    harjulehto2023    book    Petteri Harjulehto    Analyysiä reaaliluvuilla    2023    Gaudeamus
+    Create Book Reference    meikalainen123    book    Matti Meikäläinen    Kokeilupainos    2026    Tylsätkirjat
