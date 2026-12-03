@@ -100,6 +100,12 @@ def delete_reference(bibtex_key: str):
     db.session.execute(sql, {"bibtex_key": bibtex_key})
     db.session.commit()
 
+def multi_delete_references(bibtex_keys: list):
+    for key in bibtex_keys:
+        sql = text("DELETE FROM latex_references WHERE bibtex_key = :bibtex_key")
+        db.session.execute(sql, {"bibtex_key": key})
+    db.session.commit()
+
 def format_like_pattern(search: str) -> str:
     cleaned = " ".join(search.strip().split())
     return f"%{cleaned.replace(' ', '%')}%"
@@ -129,6 +135,15 @@ def get_reference(ref_key: str):
     if row is None:
         return None
     return _row_to_reference(row)
+
+def multi_get_references(bibtex_keys: list):
+    references = []
+    for key in bibtex_keys:
+        sql = text(f"{SELECT} WHERE lr.bibtex_key = :ref_key")
+        row = db.session.execute(sql, {"ref_key": key}).mappings().fetchone()
+        if row != None:
+            references.append(_row_to_reference(row))
+    return references
 
 def update_reference(reference: Reference, old_key):
     sql = text("""

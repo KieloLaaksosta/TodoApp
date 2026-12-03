@@ -22,7 +22,9 @@ from repositories.reference_repository import (
     get_references,
     search_references,
     update_reference,
-    add_description
+    add_description,
+    multi_delete_references,
+    multi_get_references
 )
 from utils import current_year
 
@@ -61,6 +63,19 @@ def reference_addition():
 
     flash("Reference added succesfully.")
     return redirect("/")
+
+@app.route("/action_handler", methods=["POST"])
+def selection_handler():
+    selected = request.form.getlist("selected")
+    print(selected)
+    if request.form["submit"] == "delete":
+        multi_delete_references(selected)
+        flash(f"Deleted references {", ".join(selected)}")
+        return redirect("/")
+    elif request.form["submit"] == "bibtex":
+        references = multi_get_references(selected)
+        bibtex = generate_bibtex(references)
+        return render_template("bibtex.html", bibtex=bibtex)
 
 @app.route("/bibtex")
 def render_bibtex():
