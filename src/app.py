@@ -76,11 +76,11 @@ def reference_addition():
 @app.route("/bibtex", methods=["POST"])
 def selection_handler():
     selected = request.form.getlist("selected")
-    print(selected)
     if request.form["submit"] == "delete":
         if len(selected) == 0:
             delete_all_references()
             flash("Deleted all references")
+            return redirect("/")
         multi_delete_references(selected)
         flash(f"Deleted references {", ".join(selected)}")
         return redirect("/")
