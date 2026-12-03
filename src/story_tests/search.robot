@@ -77,3 +77,11 @@ Non matching not displayed
     Page Should Contain Text    harjulehto2023
     Page Should Not Contain Text    dawkins2009
     Page Should Not Contain Text    meikalainen123
+
+*** Keywords ***
+Open And Configure Browser And Create Test References
+    Open And Configure Browser
+    Reset Database
+    Create Reference    dawkins2009    book    Richard Dawkins    The Greatest Show on Earth: The Evidence for Evolution    2009    Free Press
+    Create Reference    harjulehto2023    book    Petteri Harjulehto    Analyysiä reaaliluvuilla    2023    Gaudeamus
+    Create Reference    meikalainen123    book    Matti Meikäläinen    Kokeilupainos    2026    Tylsätkirjat
