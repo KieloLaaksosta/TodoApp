@@ -153,6 +153,12 @@ tbody tr:hover {
   background-color: var(--green);
 }
 
+input[type="checkbox"] {
+  width: 25px;
+  height: 25px;
+}
+
+
 /* Form and its fields */
 
 .form-container {
@@ -242,18 +248,15 @@ tbody tr:hover {
   background-color: var(--neutral-1);
 }
 
-.submit-button,
-.save-button {
+.submit-button {
   background-color: var(--darkgreen);
   color: var(--white);
   border: none;
 }
 
-.submit-button:hover,
-.save-button:hover {
+.submit-button:hover {
   background-color: var(--green);
 }
-
 
 /* Bibtex form */
 .bibtex-form {
@@ -353,15 +356,4 @@ dt {
 dd {
   margin: 0;
   grid-column-start: 2;
-}
-
-textarea {
-  font: inherit;
-  font-size: var(--font-size-content);
-  padding: 0.5rem;
-  border: 1px solid var(--neutral-1);
-  border-radius: 6px;
-  width: 100%;
-  box-sizing: border-box;
-  resize: vertical;
 }

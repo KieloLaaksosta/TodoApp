@@ -61,6 +61,8 @@ User Can Delete An Article Reference
 
 User Can Navigate To BibTex Page
     Go To    ${HOME_URL}
+    Create Article Reference    1234meikalainen    article    Martti Meikä    Kokeilu    2020    Some Journal    3    26--31
+    Check Checkbox    id=1234meikalainen
     Click    text=Generate BibTeX
     Page Should Contain Text    Download
 
