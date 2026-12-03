@@ -1,15 +1,18 @@
 import requests
-import json
 
 def generate_request_url(doi):
     return "https://api.crossref.org/works/"+doi
 
 def get_json_file(request_url):
-    response=requests.get(request_url)
-    return response.json()['message']
+    try:
+        response=requests.get(request_url)
+        response.raise_for_status()
+        return response.json()['message']
+    except (requests.exceptions.RequestException, ValueError, KeyError):
+        raise ValueError('No result')
 
 def get_authors(json_file):
-    author_list=json_file['author']
+    author_list=json_file.get('author', [])
     authors=[f"{a.get('family','')}, {a.get('given','')}" for a in author_list]
     return ' and '.join(authors)
 
@@ -21,7 +24,9 @@ def get_optional_fields(type, json_file):
             "pages": json_file.get('page')
         }
     if type=='book':
-        return {"publisher": json_file.get('publisher')}                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    
+        return {"publisher": json_file.get('publisher')}       
+
+    return {}                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             
 
 def get_metadata(doi):
     request_url=generate_request_url(doi)
@@ -33,12 +38,14 @@ def get_metadata(doi):
     metadata={
         "type": ref_type,
         "author": get_authors(json_file),
-        "title": json_file.get('title', [None])[0],
-        "year": json_file.get('published', {}).get('date-parts', [[None]])[0][0],
+        "title": (json_file.get('title') or [None])[0],
+        "year": (json_file.get('published', {}).get('date-parts') or [[None]])[0][0],
     }
 
     metadata.update(get_optional_fields(ref_type, json_file))
 
     return metadata
+
+print(get_metadata('10.5555/217826'))
 
 #python3 src/repositories/doi_repository.py
