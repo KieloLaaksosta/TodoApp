@@ -19,9 +19,6 @@
   <table>
     <caption>Reference list</caption>
     <div class="nav-container">
-      <p>Clicking on actions with no references selected applies action to all references</p>
-    </div>
-    <div class="nav-container">
       <a href="/new_reference" class="nav-button">
         <span class="plus">+</span>
         Add new reference
@@ -37,7 +34,7 @@
     </div>
     <thead>
       <tr>
-        <th scope="column"></th>
+        <th scope="column"><input type="checkbox" name="select_all" id="select_all" onchange="toggle(select_all)"></th>
         <th scope="column">Key</th>
         <th scope="column">Title</th>
         <th scope="column">Author</th>
@@ -65,5 +62,13 @@
     </tbody>
   </table>
 </form>
+
+<script language="JavaScript">
+function toggle(source) {
+  checkboxes = document.getElementsByName('selected');
+  for(var checkbox in checkboxes)
+    checkboxes[checkbox].checked = source.checked;
+}
+</script>
 
 {% endblock %}
