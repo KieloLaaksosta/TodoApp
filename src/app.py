@@ -23,6 +23,9 @@ from repositories.reference_repository import (
     search_references,
     update_reference,
 )
+from repositories.doi_repository import (
+    get_metadata
+)
 from utils import current_year
 
 @app.route("/", methods=["GET"])
@@ -34,7 +37,7 @@ def render_home():
 
 @app.route("/new_reference")
 def new_reference():
-    return render_template("new_reference.html", current_year=current_year(), ref_types=REF_TYPES)
+    return render_template("new_reference.html", current_year=current_year(), ref_types=REF_TYPES, metadata={})
 
 @app.route("/search", methods=["POST"])
 def reference_search():
@@ -109,3 +112,10 @@ def update_reference_route():
 
     flash("Reference updated succesfully.")
     return redirect("/reference/" + reference.key)
+
+@app.route("/parse_metadata", methods=["POST"])
+def parse_metadata_route():
+    doi=request.form["doi"]
+    metadata= get_metadata(doi)
+
+    return render_template("new_reference.html", current_year=current_year(), ref_types=REF_TYPES, metadata=metadata)
