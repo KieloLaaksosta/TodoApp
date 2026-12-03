@@ -6,6 +6,8 @@ MAX_TEXT_LEN = 255
 MIN_YEAR = 1
 
 REF_TYPES = ["book", "article"]
+FIELDS = ["bibtex key", "author", "title", "publisher", "journal", "volume", "pages", "description"]
+
 KEY_ALLOWED_CHARS = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ012346789.:_-"
 
 class ReferenceValidationError(ValueError):

@@ -8,6 +8,7 @@ from flask import (
 from config import app
 from entities.reference import (
     REF_TYPES,
+    FIELDS,
     Reference,
     ReferenceValidationError,
 )
@@ -37,7 +38,9 @@ def render_home():
         "index.html", 
         references=references, 
         search=search, 
-        ref_types=REF_TYPES
+        ref_types=REF_TYPES,
+        fields=FIELDS,
+        current_year=current_year()
     )
 
 @app.route("/new_reference")
