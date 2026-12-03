@@ -227,6 +227,13 @@ input[type="checkbox"] {
   cursor: pointer;
 }
 
+.search-form .submit-button,
+.search-form .cancel-button {
+  padding: 0.4rem 0.9rem;
+  margin: 0;
+  white-space: nowrap;
+}
+
 .cancel-button {
   background-color: var(--white);
   color: var(--dark);
@@ -280,11 +287,18 @@ input[type="checkbox"] {
 
 .search-form {
   display: flex;
-  align-items: center;
+  flex-direction: column;
+  align-items: stretch;
   gap: 0.5rem;
   width: fit-content;
   max-width: 100%;
   margin: 1rem auto;
+}
+
+.search-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
 }
 
 .search-form .form-field {
@@ -302,10 +316,13 @@ input[type="checkbox"] {
   margin-top: 0;
 }
 
-.search-form .submit-button {
-  margin: 0;
-  padding: 0.45rem 1.1rem;
-  white-space: nowrap;
+.advanced-search {
+  box-sizing: border-box;
+  margin-top: 0.75rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid #4b5e49;
+  border-radius: 6px;
+  width: 100%;
 }
 
 /* Description list */
@@ -315,7 +332,8 @@ dl {
   grid-template-columns: max-content
 }
 
-dt,dd {
+dt,
+dd {
   font-size: var(--font-size-content);
 }
 
@@ -324,6 +342,6 @@ dt {
 }
 
 dd {
-  margin:0;
+  margin: 0;
   grid-column-start: 2;
 }
