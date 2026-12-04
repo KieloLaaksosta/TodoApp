@@ -67,14 +67,18 @@ def reference_addition():
 @app.route("/bibtex", methods=["POST"])
 def selection_handler():
     selected = request.form.getlist("selected")
-    if len(selected) == 0:
-        flash("No references selected!")
-        return redirect("/")
     if request.form["submit"] == "delete":
+        if len(selected) == 0:
+            flash("No references selected!")
+            return redirect("/")
         multi_delete_references(selected)
         flash(f"Deleted references {", ".join(selected)}")
         return redirect("/")
     if request.form["submit"] == "bibtex":
+        if len(selected) == 0:
+            references = get_references()
+            bibtex = generate_bibtex(references)
+            return render_template("bibtex.html", bibtex=bibtex)
         references = multi_get_references(selected)
         bibtex = generate_bibtex(references)
         return render_template("bibtex.html", bibtex=bibtex)
