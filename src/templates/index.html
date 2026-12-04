@@ -4,23 +4,6 @@
 
 {% block content %}
 
-<div class="nav-container">
-  <a href="/new_reference" class="nav-button">
-    <span class="plus">+</span>
-    Add new reference
-  </a>
-  <a href="/bibtex" class="nav-button">
-    <span class="plus">+</span>
-    Generate BibTex
-  </a>
-</div>
-
-<form action="/parse_metadata" method="post">
-  DOI:
-  <input name="doi" placeholder="Paste a DOI">
-  <button type="submit">search</button>
-</form>
-
 <form action="/" method="get" class="search-form">
   <div class="form-field">
     <input type="text" id="search" name="search" value="{{ search }}" maxlength="255" placeholder="filter...">
@@ -32,40 +15,66 @@
   </div>
 </form>
 
-<table>
-  <caption>Reference list</caption>
-  <thead>
-    <tr>
-      <th scope="column">Key</th>
-      <th scope="column">Title</th>
-      <th scope="column">Author</th>
-      <th scope="column">Type</th>
-      <th scope="column">Year</th>
-      <th scope="column"></th>
-      <th scope="column"></th>
-    </tr>
-  </thead>
-  <tbody>
-    {% for ref in references %}
-    <tr>
-      <th class="truncate" style="max-width:70" scope="row" onclick="window.location='/reference/{{ ref.key }}'">{{
-        ref.key }}</th>
-      <td class="truncate" onclick="window.location='/reference/{{ ref.key }}'">{{ ref.title }}</td>
-      <td class="truncate" onclick="window.location='/reference/{{ ref.key }}'">{{ ref.author }}</td>
-      <td class="truncate" onclick="window.location='/reference/{{ ref.key }}'">{{ ref.type }}</td>
-      <td class="truncate" onclick="window.location='/reference/{{ ref.key }}'">{{ ref.year }}</td>
-      <td>
-        <a href="/edit_reference/{{ ref.key }}" class="submit-button">Edit</a>
-      </td>
-      <td>
-        <form action="/delete_reference" , method="post" onsubmit="return confirm('Delete this reference?');">
-          <input type="hidden" name="bibtex_key" value="{{ ref.key }}">
-          <button type="submit" class="cancel-button">Delete</button>
-        </form>
-      </td>
-    </tr>
-    {% endfor %}
-  </tbody>
-</table>
+<form action="/parse_metadata" method="post">
+  DOI:
+  <input name="doi" placeholder="Paste a DOI">
+  <button type="submit">search</button>
+</form>
+
+<form action="/bibtex" method="post">
+  <table>
+    <caption>Reference list</caption>
+    <div class="nav-container">
+      <a href="/new_reference" class="nav-button">
+        <span class="plus">+</span>
+        Add new reference
+      </a>
+      <button type="submit" name="submit" value="bibtex" class="nav-button">
+        <span class="plus">+</span>
+        Generate BibTeX
+      </button>
+      <button type="submit" name="submit" value="delete" class="nav-button" onclick="return confirm('Are you sure you want to delete the selected references?\nWARNING: If no references are selected, ALL references will be deleted!');">
+        <span class="plus">x</span>
+        Delete selected
+      </button>
+    </div>
+    <thead>
+      <tr>
+        <th scope="column"><input type="checkbox" name="select_all" id="select_all" onchange="toggle(select_all)"></th>
+        <th scope="column">Key</th>
+        <th scope="column">Title</th>
+        <th scope="column">Author</th>
+        <th scope="column">Type</th>
+        <th scope="column">Year</th>
+        <th scope="column"></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for ref in references %}
+      <tr>
+        <td><input type="checkbox" id="{{ ref.key }}" value="{{ ref.key }}" name="selected"></td>
+        <th class="truncate" style="max-width:70" scope="row" onclick="window.location='/reference/{{ ref.key }}'">
+          {{ref.key }}
+        </th>
+        <td class="truncate" onclick="window.location='/reference/{{ ref.key }}'">{{ ref.title }}</td>
+        <td class="truncate" onclick="window.location='/reference/{{ ref.key }}'">{{ ref.author }}</td>
+        <td class="truncate" onclick="window.location='/reference/{{ ref.key }}'">{{ ref.type }}</td>
+        <td class="truncate" onclick="window.location='/reference/{{ ref.key }}'">{{ ref.year }}</td>
+        <td>
+          <a href="/edit_reference/{{ ref.key }}" class="submit-button">Edit</a>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</form>
+
+<script language="JavaScript">
+function toggle(source) {
+  checkboxes = document.getElementsByName('selected');
+  for(var checkbox in checkboxes)
+    checkboxes[checkbox].checked = source.checked;
+}
+</script>
 
 {% endblock %}

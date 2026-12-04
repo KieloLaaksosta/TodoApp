@@ -22,7 +22,9 @@ from repositories.reference_repository import (
     get_references,
     search_references,
     update_reference,
-    add_description
+    add_description,
+    multi_delete_references,
+    multi_get_references
 )
 from repositories.doi_repository import (
     get_metadata
@@ -65,11 +67,22 @@ def reference_addition():
     flash("Reference added succesfully.")
     return redirect("/")
 
-@app.route("/bibtex")
-def render_bibtex():
-    references = get_references()
-    bibtex = generate_bibtex(references)
-    return render_template("bibtex.html", bibtex=bibtex)
+@app.route("/bibtex", methods=["POST"])
+def selection_handler():
+    selected = request.form.getlist("selected")
+    if len(selected) == 0:
+        flash("No references selected!")
+        return redirect("/")
+    if request.form["submit"] == "delete":
+        multi_delete_references(selected)
+        flash(f"Deleted references {", ".join(selected)}")
+        return redirect("/")
+    if request.form["submit"] == "bibtex":
+        references = multi_get_references(selected)
+        bibtex = generate_bibtex(references)
+        return render_template("bibtex.html", bibtex=bibtex)
+    flash("Error")
+    return redirect("/")
 
 @app.route("/bibtex/download")
 def download_bibtex():

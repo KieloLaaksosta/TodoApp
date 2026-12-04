@@ -40,26 +40,30 @@ User Can Delete A Reference
     
     Click    text=Add Reference
 
+    Check Checkbox    id=meikalainen123
     Handle Future Dialogs    action=accept
-    Click    button >> text=Delete
+    Click    text=Delete selected
 
     Get Url     ==    ${HOME_URL}/
-    Page Should Contain Text    Reference 'meikalainen123' was deleted.
+    Page Should Contain Text    Deleted references meikalainen123
     Page Should Not Contain Text    Kokeilupainos
 
 User Can Delete An Article Reference
     Create Article Reference    1234meikalainen    article    Martti Meikä    Kokeilu    2020    Some Journal    3    26--31
 
+    Check Checkbox    id=1234meikalainen
     Handle Future Dialogs    action=accept
-    Click    button >> text=Delete
+    Click    text=Delete selected
 
     Get Url     ==    ${HOME_URL}/
-    Page Should Contain Text    Reference '1234meikalainen' was deleted.
+    Page Should Contain Text    Deleted references 1234meikalainen
     Page Should Not Contain Text    Kokeilu
 
 User Can Navigate To BibTex Page
     Go To    ${HOME_URL}
-    Click    text=Generate BibTex
+    Create Article Reference    1234meikalainen    article    Martti Meikä    Kokeilu    2020    Some Journal    3    26--31
+    Check Checkbox    id=1234meikalainen
+    Click    text=Generate BibTeX
     Page Should Contain Text    Download
 
 User Can Edit Reference
