@@ -32,6 +32,11 @@ Page Should Not Contain Text
     ${page_text}=    Get Text    body
     Should Not Contain    ${page_text}    ${unexpected_text}
 
+Textarea Should Contain
+    [Arguments]    ${textarea_id}    ${expected_text}
+    ${actual_text}=    Get Property    id=${textarea_id}    value
+    Should Contain    ${actual_text}    ${expected_text}
+
 Fill Field
     [Arguments]    ${field_id}    ${field_text}
     Fill Text    id=${field_id}    ${field_text}
@@ -44,7 +49,7 @@ Select Value
     [Arguments]    ${dropdown_id}    ${value}
     Select Options By    id=${dropdown_id}    value    ${value}
 
-Create Reference
+Create Book Reference
     [Arguments]    ${key}    ${type}    ${author}    ${title}    ${year}    ${publisher}
     Go To    ${HOME_URL}
     Click    text=Add new reference
@@ -58,7 +63,23 @@ Create Reference
     
     Click    text=Add Reference
 
+Create Article Reference
+    [Arguments]    ${key}    ${type}    ${author}    ${title}    ${year}    ${journal}    ${volume}    ${pages}
+    Go To    ${HOME_URL}
+    Click    text=Add new reference
+
+    Fill Field    bibtex_key      ${key}
+    Select Value  reference_type  ${type}
+    Fill Field    author          ${author}
+    Fill Field    title           ${title}
+    Fill Field    year            ${year}
+    Fill Field    journal         ${journal}
+    Fill Field    volume          ${volume}
+    Fill Field    pages           ${pages}
+    
+    Click    text=Add Reference
+
 Open And Configure Browser And Reset Database And Create Test Reference
     Open And Configure Browser
     Reset Database
-    Create Reference    testkey    book    testauthor    testtitle    2026    testpublisher
+    Create Book Reference    testkey    book    testauthor    testtitle    2026    testpublisher

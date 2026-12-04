@@ -22,6 +22,7 @@ from repositories.reference_repository import (
     get_references,
     search_references,
     update_reference,
+    add_description
 )
 from repositories.doi_repository import (
     get_metadata
@@ -88,6 +89,12 @@ def reference_deletion():
 def reference_page(ref_key):
     ref = get_reference(ref_key)
     return render_template("reference.html", ref=ref)
+
+@app.route("/add_description/<ref_key>", methods=["POST"])
+def description_addition(ref_key):
+    description = request.form["description"]
+    add_description(ref_key, description)
+    return redirect("/reference/" + ref_key)
 
 @app.route("/edit_reference/<ref_key>")
 def edit_reference(ref_key):

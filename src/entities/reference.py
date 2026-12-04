@@ -36,6 +36,7 @@ def _validate_field_lengths(raw):
         "bibtex_key": ("Bibtex key", MAX_REF_KEY_LEN),
         "title": ("Title", MAX_TEXT_LEN),
         "author": ("Author name", MAX_TEXT_LEN),
+        "description": ("Description", MAX_TEXT_LEN),
         "publisher": ("Publisher name", MAX_TEXT_LEN),
         "journal": ("Journal name", MAX_TEXT_LEN),
         "volume": ("Volume", MAX_TEXT_LEN),
@@ -64,7 +65,7 @@ def _validate_raw(raw):
     _validate_key_chars(raw)
 
 def _clean_raw(raw):
-    optional_fields = {"publisher", "journal", "volume", "pages"}
+    optional_fields = {"description", "publisher", "journal", "volume", "pages"}
     cleaned = {}
     for key, value in raw.items():
         if value is None:
@@ -103,6 +104,7 @@ class Reference:        # pylint: disable=too-many-instance-attributes
     journal: str | None = None
     volume: str | None = None
     pages: str | None = None
+    description: str | None = None
 
     def __str__(self):
         return f"{self.key}: {self.title} by {self.author}"
@@ -115,6 +117,7 @@ class Reference:        # pylint: disable=too-many-instance-attributes
             "title": form.get("title"),
             "author": form.get("author"),
             "year": form.get("year"),
+            "description": form.get("description"),
             "publisher": form.get("publisher"),
             "journal": form.get("journal"),
             "volume": form.get("volume"),
@@ -134,6 +137,7 @@ class Reference:        # pylint: disable=too-many-instance-attributes
             title=cleaned["title"],
             author=cleaned["author"],
             year=year,
+            description=cleaned["description"],
             publisher=(
                 cleaned["publisher"] if cleaned["reference_type"] == "book" else None
             ),

@@ -8,6 +8,7 @@ def _create_form(
     title="The Heidelberg of Bringing",
     author="Bill Wat",
     year="1405",
+    description="A test description",
     publisher="Otava",
     journal=None,
     volume=None,
@@ -19,6 +20,7 @@ def _create_form(
         "title": title,
         "author": author,
         "year": year,
+        "description": description,
         "publisher": publisher,
         "journal": journal,
         "volume": volume,
@@ -33,10 +35,21 @@ class TestReferenceValidation(unittest.TestCase):
         self.assertEqual(ref.title, "The Heidelberg of Bringing")
         self.assertEqual(ref.author, "Bill Wat")
         self.assertEqual(ref.year, 1405)
+        self.assertEqual(ref.description, "A test description")
         self.assertEqual(ref.publisher, "Otava")
         self.assertIsNone(ref.journal)
         self.assertIsNone(ref.volume)
         self.assertIsNone(ref.pages)
+
+    def test_from_form_description_is_optional(self):
+        for description in (None, ""):
+            with self.subTest(description=description):
+                ref = Reference.from_form(_create_form(description=description))
+                self.assertIsNone(ref.description)
+
+    def test_from_form_description_is_stripped(self):
+        ref = Reference.from_form(_create_form(description="  A test description  "))
+        self.assertEqual(ref.description, "A test description")
 
     def test_from_form_valid_article(self):
         ref = Reference.from_form(_create_form(
@@ -115,6 +128,7 @@ class TestReferenceValidation(unittest.TestCase):
             {"bibtex_key": "a" * 101},
             {"title": "A" * 256},
             {"author": "A" * 256},
+            {"description": "D" * 256},
             {"publisher": "P" * 256},
             {"reference_type": "article", "publisher": None, "journal": "J" * 256},
             {"reference_type": "article", "publisher": None, "volume": "V" * 256},
