@@ -46,3 +46,6 @@ class TestDOIrepository(unittest.TestCase):
         }
 
         self.assertEqual(result, metadata)
+
+    def test_get_metadata_valuerror(self):
+        pass
