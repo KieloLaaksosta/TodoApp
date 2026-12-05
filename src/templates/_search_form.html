@@ -44,20 +44,20 @@
             <div class="year-range-header">
                 <span>Year range:</span>
                 <output id="year-range-display" aria-live="polite">
-                    <span id="year-min-label"> 1800 </span> – <span id="year-max-label">{{ current_year }}</span>
+                    <span id="year-min-label"> 1900 </span> – <span id="year-max-label">{{ current_year }}</span>
                 </output>
             </div>
 
-            <div class="dual-range" data-min="1800" data-max="{{ current_year }}">
+            <div class="dual-range" data-min="1900" data-max="{{ current_year }}">
                 <label for="year_min" class="visually-hidden">Min year</label>
-                <input type="range" id="year_min" name="year_min" min="1800" max="{{ current_year }}" step="1"
-                    value="1800" class="range-input range-min">
+                <input type="range" id="year_min" name="year_min" min="1900" max="{{ current_year }}" step="1"
+                    value="1900" class="range-input range-min">
                 <label for="year_max" class="visually-hidden">Max year</label>
-                <input type="range" id="year_max" name="year_max" min="1800" max="{{ current_year }}" step="1"
+                <input type="range" id="year_max" name="year_max" min="1900" max="{{ current_year }}" step="1"
                     value="{{ current_year }}" class="range-input range-max">
             </div>
         </div>
-    </div>
+    </div> -> dict[str, str]
 </form>
 
 <script>
@@ -69,7 +69,7 @@
         const fill = document.getElementById("year-range-fill");
 
         function formatYearLabel(year) {
-            return year === 1800 ? "1" : String(year);
+            return year === 1900 ? "1" : String(year);
         }
 
         function syncYearRange(changed) {
