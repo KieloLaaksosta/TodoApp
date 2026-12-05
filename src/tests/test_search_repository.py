@@ -1,4 +1,5 @@
 from types import SimpleNamespace
+import unittest
 from sqlalchemy.sql.elements import TextClause
 
 from repositories.search_repository import (
@@ -35,7 +36,7 @@ def make_search(
 def normalize_sql(sql: str) -> str:
     return " ".join(sql.split())
 
-class TestGetAdditionalTables:
+class TestSearch(unittest.TestCase):
     def test_empty_fields_returns_empty_string(self):
         assert _get_additional_tables([]) == ""
 
@@ -59,7 +60,6 @@ class TestGetAdditionalTables:
         )
         assert sql == expected
 
-class TestGetSearchedTypes:
     def test_empty_types_returns_null_tuple(self):
         assert _get_searched_types([]) == "(NULL)"
 
@@ -70,7 +70,6 @@ class TestGetSearchedTypes:
         types = [make_ref_type("book"), make_ref_type("inproceedings")]
         assert _get_searched_types(types) == "('book', 'inproceedings')"
 
-class TestGetPatternFilter:
     def test_empty_fields_returns_always_false(self):
         assert _get_pattern_filter([]) == "1 = 0"
 
@@ -88,7 +87,6 @@ class TestGetPatternFilter:
             == f"{BASE_TABLE}.title LIKE :search OR abstracts.abstract LIKE :search"
         )
 
-class TestGenerateQuery:
     def test_returns_text_clause_with_expected_structure(self):
         search_obj = make_search(
             searched_fields=[
@@ -116,7 +114,6 @@ class TestGenerateQuery:
         assert f"AND {BASE_TABLE}.reference_type IN (NULL)" in sql
         assert "AND ( 1 = 0 )" in sql
 
-class TestGenerateParams:
     def test_builds_expected_parameter_dict(self):
         search_obj = make_search(
             search="  neural   networks  ",
@@ -130,8 +127,7 @@ class TestGenerateParams:
             "year_max": 2025,
             "search": "%neural%networks%",
         }
-        
-class TestFormatLikePattern():
+
     def test_single_word(self):
         self.assertEqual(_format_like_pattern("Knuth"), "%Knuth%")
 

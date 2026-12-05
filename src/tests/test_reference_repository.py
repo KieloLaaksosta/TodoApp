@@ -1,6 +1,7 @@
 import unittest
 from unittest.mock import Mock, patch
 from sqlalchemy.exc import IntegrityError
+from entities.field import BOOK, ARTICLE
 from repositories.reference_repository import (
     add_description,
     add_reference,
@@ -11,7 +12,7 @@ class TestAddReferenceBook(unittest.TestCase):
     def setUp(self):
         self.fake_reference = Mock(
             key="jdsfjijff3842",
-            type="book",
+            type=BOOK,
             title="The Heidelberg of Bringing",
             author="Bill Wat",
             year=1405,
@@ -45,7 +46,7 @@ class TestAddReferenceArticle(unittest.TestCase):
     def setUp(self):
         self.fake_reference = Mock(
             key="jdsfjijff3842",
-            type="article",
+            type=ARTICLE,
             title="Testing Software",
             author="Ada Lovelace",
             year=2024,
@@ -80,7 +81,7 @@ class TestUpdateReference(unittest.TestCase):
     def setUp(self):
         self.fake_reference = Mock(
             key="jdsfjijff3842",
-            type="book",
+            type=BOOK,
             title="The Heidelberg of Bringing",
             author="Bill Wat",
             year=1405,
@@ -115,7 +116,7 @@ class TestUpdateReferenceArticle(unittest.TestCase):
     def setUp(self):
         self.fake_reference = Mock(
             key="jdsfjijff3842",
-            type="article",
+            type=ARTICLE,
             title="Testing Software",
             author="Ada Lovelace",
             year=2024,
