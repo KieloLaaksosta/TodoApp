@@ -109,15 +109,6 @@ def multi_get_references(bibtex_keys: list):
             references.append(Reference.from_db_row(row))
     return references
 
-def multi_get_references(bibtex_keys: list):
-    references = []
-    for key in bibtex_keys:
-        sql = text(f"{SELECT} WHERE lr.bibtex_key = :ref_key")
-        row = db.session.execute(sql, {"ref_key": key}).mappings().fetchone()
-        if row is not None:
-            references.append(Reference.from_db_row(row))
-    return references
-
 def update_reference(reference: Reference, old_key):
     sql = text("""
         UPDATE latex_references
