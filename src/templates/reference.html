@@ -22,10 +22,10 @@
     <dt>Type</dt>
     <dd>{{ ref.type.display_name }}</dd>
 
-    {% if ref.type == "book" %}
+    {% if ref.type.key == "book" %}
     <dt>Publisher</dt>
     <dd>{{ ref.publisher }}</dd>
-    {% elif ref.type == "article" %}
+    {% elif ref.type.key == "article" %}
     <dt>Journal</dt>
     <dd>{{ ref.journal }}</dd>
     <dt>Volume</dt>
