@@ -3,6 +3,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy import text
 from config import db
 from entities.reference import Reference
+from entities.field import BOOK, ARTICLE
 
 SELECT = """
     SELECT 
@@ -42,7 +43,7 @@ def add_reference(reference: Reference):
                 "description": reference.description
             },
         )
-        if reference.type == "book":
+        if reference.type == BOOK:
             db.session.execute(
                 text("""
                     INSERT INTO books (reference_id, publisher)
@@ -53,7 +54,7 @@ def add_reference(reference: Reference):
                     "publisher": reference.publisher,
                 },
             )
-        elif reference.type == "article":
+        elif reference.type == ARTICLE:
             db.session.execute(
                 text("""
                     INSERT INTO articles (reference_id, journal, volume, pages)
@@ -133,7 +134,7 @@ def update_reference(reference: Reference, old_key):
             },
         )
 
-        if reference.type == "book":
+        if reference.type == BOOK:
             db.session.execute(
                 text("""
                     UPDATE books
@@ -148,7 +149,7 @@ def update_reference(reference: Reference, old_key):
                     "publisher": reference.publisher,
                 },
             )
-        elif reference.type == "article":
+        elif reference.type == ARTICLE:
             db.session.execute(
                 text("""
                     UPDATE articles

@@ -1,4 +1,5 @@
 from utils import DATA_DIR
+from entities.field import BOOK, ARTICLE
 from entities.reference import Reference
 
 def bibtex_proof(text: str):
@@ -13,9 +14,9 @@ def generate_bibtex(references: list[Reference]):
         bibtex += f"""    author = "{bibtex_proof(ref.author)}",\n"""
         bibtex += f"""    title = "{bibtex_proof(ref.title)}",\n"""
         bibtex += f"""    year = "{ref.year}",\n"""
-        if ref.type == "book":
+        if ref.type == BOOK:
             bibtex += f"""    publisher = "{bibtex_proof(ref.publisher)}"\n"""
-        elif ref.type == "article":
+        elif ref.type == ARTICLE:
             bibtex += f"""    journal = "{bibtex_proof(ref.journal)}",\n"""
             bibtex += f"""    volume = "{bibtex_proof(ref.volume)}",\n"""
             bibtex += f"""    pages = "{bibtex_proof(ref.pages)}"\n"""
