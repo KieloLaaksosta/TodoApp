@@ -1,21 +1,27 @@
 import unittest
 from entities.reference import Reference
+from entities.field import BOOK, ARTICLE
 from repositories.bibtex_repository import generate_bibtex, bibtex_proof
+
 
 class Test_bibtex(unittest.TestCase):
     def setUp(self):
-        self.ref = Reference("book", "ilkimys", """Itse "pahis" Ilkimys""", 
-                             "näin olet pahis", 1950, "Paha Publishing")
+        self.book_ref = Reference(
+            BOOK,
+            "ilkimys",
+            """Itse "pahis" Ilkimys""",
+            "näin olet pahis",
+            1950,
+            publisher="Paha Publishing",
+        )
 
     def test_bibtex_proof(self):
-        text = bibtex_proof(self.ref.author)
+        text = bibtex_proof(self.book_ref.author)
         correct = """Itse {"}pahis{"} Ilkimys"""
-
         self.assertEqual(text, correct)
-    
-    def test_generate_bibtex(self):
-        ref = [self.ref]
-        generated = generate_bibtex(ref)
+
+    def test_generate_bibtex_book(self):
+        generated = generate_bibtex([self.book_ref])
         correct = (
             '@book{ilkimys,\n'
             '    author = "Itse {"}pahis{"} Ilkimys",\n'
@@ -24,5 +30,7 @@ class Test_bibtex(unittest.TestCase):
             '    publisher = "Paha Publishing"\n'
             '}\n\n'
         )
-
         self.assertEqual(generated, correct)
+
+    def test_generate_bibtex_empty(self):
+        self.assertEqual(generate_bibtex([]), "")
