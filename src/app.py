@@ -7,10 +7,12 @@ from flask import (
 )
 from config import app
 from entities.reference import (
-    REF_TYPES,
-    FIELDS,
     Reference,
     ReferenceValidationError,
+)
+from entities.field import (
+    get_field_names,
+    get_type_names,
 )
 from repositories.bibtex_repository import (
     create_references_bib_file,
@@ -35,17 +37,21 @@ def render_home():
     references = search_references(search)
 
     return render_template(
-        "index.html", 
-        references=references, 
-        search=search, 
-        ref_types=REF_TYPES,
-        fields=FIELDS,
+        "index.html",
+        references=references,
+        search=search,
+        ref_types=get_type_names(),
+        fields=get_field_names(),
         current_year=current_year()
     )
 
 @app.route("/new_reference")
 def new_reference():
-    return render_template("new_reference.html", current_year=current_year(), ref_types=REF_TYPES)
+    return render_template(
+        "new_reference.html",
+        current_year=current_year(),
+        ref_types=get_type_names()
+    )
 
 @app.route("/search", methods=["POST"])
 def reference_search():
@@ -122,7 +128,12 @@ def description_addition(ref_key):
 def edit_reference(ref_key):
     ref= get_reference(ref_key)
     old_key=ref.key
-    return render_template("edit_reference.html", ref_types=REF_TYPES, ref=ref, old_key=old_key)
+    return render_template(
+        "edit_reference.html",
+        ref_types=get_type_names(),
+        ref=ref,
+        old_key=old_key
+    )
 
 @app.route("/update_reference", methods=["POST"])
 def update_reference_route():
