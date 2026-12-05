@@ -1,138 +1,96 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Mapping
+from entities.field import Field, RefType, get_field, get_type, iter_fields, REF_TYPES
 from utils import current_year
 
 MAX_TEXT_LEN = 255
 MIN_YEAR = 1
-SLIDER_MIN_YEAR = 1800
-
-REF_TYPES = ["book", "article"]
-FIELDS = ["bibtex key", "author", "title", "publisher", "journal", "volume", "pages", "description"]
-
-ALLOWED_REF_TYPES = {"all", *REF_TYPES}
-ALLOWED_SEARCH_FIELDS = {"all", *FIELDS}
+SLIDER_MIN_YEAR = 1900
 
 class SearchValidationError(ValueError):
     pass
 
-def _parse_optional_year(
-    raw_value: str | int | None,
-    *,
-    field_label: str,
-    default: int,
-    max_year: int,
-) -> int:
-    if raw_value is None:
-        return default
-    if isinstance(raw_value, str):
-        raw_value = raw_value.strip()
-        if not raw_value:
-            return default
-    try:
-        year = int(raw_value)
-    except (TypeError, ValueError) as exc:
-        raise SearchValidationError(f"Invalid {field_label}. Must be an integer.") from exc
-
-    if year < MIN_YEAR or year > max_year:
+def _validate_search_length(search_text: str) -> str:
+    cleaned = search_text.strip()
+    if len(cleaned) > MAX_TEXT_LEN:
         raise SearchValidationError(
-            f"The {field_label} must be at most {max_year} and at least {MIN_YEAR}."
+            f"Search query too long. Maximum: {MAX_TEXT_LEN} characters."
         )
-    return year
+    return cleaned
 
+def _parse_seached_type(raw_type: str | None) -> list[RefType]:
+    value = (raw_type or "all").strip()
+    if not value or value == "all":
+        return REF_TYPES.values()
+
+    ref_type = get_type(value)
+    if ref_type is None:
+        raise SearchValidationError(f"Unknown reference type: {value}")
+    return [ref_type]
+
+def _is_field_allowed(field: Field, allowed_type_keys: set[str]) -> bool:
+    return any(field.is_allowed(key) for key in allowed_type_keys)
+
+def _parse_searched_field(raw_field: str, searched_types: list[RefType]) -> list[Field]:
+    value = (raw_field or "").strip()
+    allowed_type_keys = {t.key for t in searched_types}
+
+    if not value or value == "all":
+        return [f for f in iter_fields() if _is_field_allowed(f, allowed_type_keys)]
+
+    try:
+        field = get_field(value)
+    except KeyError as e:
+        raise SearchValidationError(f"Unknown searched field: {value}") from e
+
+    return [field] if _is_field_allowed(field, allowed_type_keys) else []
+
+def _parse_year_range( raw_min: str, raw_max: str):
+    if raw_min is None:
+        min_year = MIN_YEAR
+    else:
+        try:
+            min_year = int(raw_min.strip())
+        except ValueError as e:
+            raise SearchValidationError("Invalid year. Must be an integer.") from e
+
+    if min_year < MIN_YEAR:
+        raise SearchValidationError(f"Minimum year must be at least {MIN_YEAR}.")
+
+    if raw_max is None:
+        max_year = current_year()
+    else:
+        try:
+            raw_max = int(raw_max.strip())
+        except ValueError as e:
+            raise SearchValidationError("Invalid year. Must be an integer.") from e
+
+    if min_year > max_year:
+        raise SearchValidationError(
+            "Minimum year cannot be greater than maximum year."
+        )
+
+    return min_year, max_year
 
 @dataclass
 class Search:
     search: str = ""
-    reference_type: str = "all"
-    searched_field: str = "all"
+    searched_fields: list[Field] = field(default_factory=list)
+    searched_types: list[RefType] = field(default_factory=list)
     year_min: int = MIN_YEAR
     year_max: int | None = None
 
-    def __post_init__(self) -> None:
-        max_year = current_year()
-
-        self.search = (self.search or "").strip()
-        if len(self.search) > MAX_TEXT_LEN:
-            raise SearchValidationError(
-                f"Search query too long. Maximum: {MAX_TEXT_LEN} characters"
-            )
-
-        if self.reference_type not in ALLOWED_REF_TYPES:
-            raise SearchValidationError(
-                f"Invalid reference type: {self.reference_type}. "
-                f"Allowed types: {['all', *REF_TYPES]}"
-            )
-
-        if self.searched_field not in ALLOWED_SEARCH_FIELDS:
-            raise SearchValidationError(
-                f"Invalid searched field: {self.searched_field}. "
-                f"Allowed fields: {['all', *FIELDS]}"
-            )
-
-        if self.year_min < MIN_YEAR or self.year_min > max_year:
-            raise SearchValidationError(
-                f"The minimum year must be at most {max_year} and at least {MIN_YEAR}."
-            )
-
-        resolved_max = max_year if self.year_max is None else self.year_max
-        if resolved_max < MIN_YEAR or resolved_max > max_year:
-            raise SearchValidationError(
-                f"The maximum year must be at most {max_year} and at least {MIN_YEAR}."
-            )
-
-        if self.year_min > resolved_max:
-            raise SearchValidationError(
-                "Minimum year cannot be greater than maximum year."
-            )
-
-        self.year_max = resolved_max
-
-    @property
-    def has_advanced(self) -> bool:
-        return (
-            self.reference_type != "all"
-            or self.searched_field != "all"
-            or self.year_min > MIN_YEAR
-            or (self.year_max is not None and self.year_max < current_year())
-        )
-
     @classmethod
     def from_form(cls, form: Mapping[str, str]) -> "Search":
-        max_year = current_year()
-
-        raw_search = form.get("search", "")
-        raw_ref_type = (form.get("reference_type") or "all").strip()
-        raw_field = (form.get("searched_field") or "all").strip()
-
-        raw_min = form.get("year_min")
-        raw_max = form.get("year_max")
-
-        default_min = MIN_YEAR
-        if raw_min is not None and str(raw_min).strip() != "":
-            try:
-                parsed_min = int(str(raw_min).strip())
-                if parsed_min == SLIDER_MIN_YEAR and raw_max is None:
-                    default_min = MIN_YEAR
-            except ValueError:
-                pass
-
-        year_min = _parse_optional_year(
-            raw_min,
-            field_label="minimum year",
-            default=default_min,
-            max_year=max_year,
-        )
-        year_max = _parse_optional_year(
-            raw_max,
-            field_label="maximum year",
-            default=max_year,
-            max_year=max_year,
-        )
+        search_text = _validate_search_length(form.get("search") or "")
+        searched_types = _parse_seached_type(form.get("reference_type"))
+        searched_fields = _parse_searched_field(form.get("searched_field"), searched_types)
+        year_min, year_max = _parse_year_range(form.get("year_min"), form.get("year_max"))
 
         return cls(
-            search=raw_search,
-            reference_type=raw_ref_type,
-            searched_field=raw_field,
+            search=search_text,
+            searched_fields=searched_fields,
+            searched_types=searched_types,
             year_min=year_min,
             year_max=year_max,
         )
