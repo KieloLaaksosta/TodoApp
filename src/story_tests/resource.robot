@@ -49,12 +49,7 @@ Select Value
     [Arguments]    ${dropdown_id}    ${value}
     Select Options By    id=${dropdown_id}    value    ${value}
 
-Set Slider Range
-    [Arguments]    ${name}    ${min_value}    ${max_value}
-    ${min_selector}=    Set Variable    input[name="${name}_min"], input[name="${name}"][data-range="min"], #${name}-min
-    ${max_selector}=    Set Variable    input[name="${name}_max"], input[name="${name}"][data-range="max"], #${name}-max
-
-Create Reference
+Create Book Reference
     [Arguments]    ${key}    ${type}    ${author}    ${title}    ${year}    ${publisher}
     Go To    ${HOME_URL}
     Click    text=Add new reference
@@ -65,6 +60,22 @@ Create Reference
     Fill Field    title           ${title}
     Fill Field    year            ${year}
     Fill Field    publisher       ${publisher}
+    
+    Click    text=Add Reference
+
+Create Article Reference
+    [Arguments]    ${key}    ${type}    ${author}    ${title}    ${year}    ${journal}    ${volume}    ${pages}
+    Go To    ${HOME_URL}
+    Click    text=Add new reference
+
+    Fill Field    bibtex_key      ${key}
+    Select Value  reference_type  ${type}
+    Fill Field    author          ${author}
+    Fill Field    title           ${title}
+    Fill Field    year            ${year}
+    Fill Field    journal         ${journal}
+    Fill Field    volume          ${volume}
+    Fill Field    pages           ${pages}
     
     Click    text=Add Reference
 
