@@ -111,3 +111,18 @@ class Reference:  # pylint: disable=too-many-instance-attributes
             pages=cleaned["pages"],
             description=cleaned["description"],
         )
+
+    @classmethod
+    def from_db_row(cls, row) -> Reference:
+        return Reference(
+            type=row.get("reference_type"),
+            key=row.get("bibtex_key"),
+            author=row.get("author"),
+            title=row.get("title"),
+            year=row.get("year"),
+            description=row.get("description"),
+            publisher=row.get("publisher"),
+            journal=row.get("journal"),
+            volume=row.get("volume"),
+            pages=row.get("pages"),
+        )

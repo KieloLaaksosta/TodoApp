@@ -1,26 +1,25 @@
 from dataclasses import dataclass, field
 
-
 @dataclass(frozen=True)
 class RefType:
     key: str
     display_name: str
-    table_name: str
 
+BASE_TABLE = "latex_references"
 
-BOOK = RefType(key="book", display_name="Book", table_name="books")
-ARTICLE = RefType(key="article", display_name="Article", table_name="articles")
+BOOK = RefType(key="book", display_name="Book")
+ARTICLE = RefType(key="article", display_name="Article")
 
 REF_TYPES: dict[str, RefType] = {
     BOOK.key: BOOK,
     ARTICLE.key: ARTICLE,
 }
 
-
 @dataclass(frozen=True)
 class Field:
     name: str
     display_name: str
+    table_name: str
     max_len: int | None = None
     required_for: frozenset[str] = field(default_factory=frozenset)
     allowed_for: frozenset[str] = field(default_factory=frozenset)
@@ -31,7 +30,6 @@ class Field:
     def is_allowed(self, ref_type_key: str) -> bool:
         return not self.allowed_for or ref_type_key in self.allowed_for
 
-
 ALL_TYPES = frozenset(REF_TYPES.keys())
 BOOK_ONLY = frozenset({BOOK.key})
 ARTICLE_ONLY = frozenset({ARTICLE.key})
@@ -40,6 +38,7 @@ FIELDS: dict[str, Field] = {
     "bibtex_key": Field(
         name="bibtex_key",
         display_name="Bibtex key",
+        table_name=BASE_TABLE,
         max_len=100,
         required_for=ALL_TYPES,
         allowed_for=ALL_TYPES,
@@ -47,6 +46,7 @@ FIELDS: dict[str, Field] = {
     "reference_type": Field(
         name="reference_type",
         display_name="Reference type",
+        table_name=BASE_TABLE,
         max_len=None,
         required_for=ALL_TYPES,
         allowed_for=ALL_TYPES,
@@ -54,6 +54,7 @@ FIELDS: dict[str, Field] = {
     "title": Field(
         name="title",
         display_name="Title",
+        table_name=BASE_TABLE,
         max_len=255,
         required_for=ALL_TYPES,
         allowed_for=ALL_TYPES,
@@ -61,6 +62,7 @@ FIELDS: dict[str, Field] = {
     "author": Field(
         name="author",
         display_name="Author name",
+        table_name=BASE_TABLE,
         max_len=255,
         required_for=ALL_TYPES,
         allowed_for=ALL_TYPES,
@@ -68,6 +70,7 @@ FIELDS: dict[str, Field] = {
     "year": Field(
         name="year",
         display_name="Year",
+        table_name=BASE_TABLE,
         max_len=None,
         required_for=ALL_TYPES,
         allowed_for=ALL_TYPES,
@@ -75,6 +78,7 @@ FIELDS: dict[str, Field] = {
     "description": Field(
         name="description",
         display_name="Description",
+        table_name=BASE_TABLE,
         max_len=255,
         required_for=frozenset(),
         allowed_for=ALL_TYPES,
@@ -82,6 +86,7 @@ FIELDS: dict[str, Field] = {
     "publisher": Field(
         name="publisher",
         display_name="Publisher name",
+        table_name="books",
         max_len=255,
         required_for=BOOK_ONLY,
         allowed_for=BOOK_ONLY,
@@ -89,6 +94,7 @@ FIELDS: dict[str, Field] = {
     "journal": Field(
         name="journal",
         display_name="Journal name",
+        table_name="articles",
         max_len=255,
         required_for=ARTICLE_ONLY,
         allowed_for=ARTICLE_ONLY,
@@ -96,6 +102,7 @@ FIELDS: dict[str, Field] = {
     "volume": Field(
         name="volume",
         display_name="Volume",
+        table_name="articles",
         max_len=255,
         required_for=ARTICLE_ONLY,
         allowed_for=ARTICLE_ONLY,
@@ -103,6 +110,7 @@ FIELDS: dict[str, Field] = {
     "pages": Field(
         name="pages",
         display_name="Pages",
+        table_name="articles",
         max_len=255,
         required_for=ARTICLE_ONLY,
         allowed_for=ARTICLE_ONLY,

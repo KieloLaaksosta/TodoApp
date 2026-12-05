@@ -21,23 +21,9 @@ SELECT = """
     LEFT JOIN articles AS a ON a.reference_id = lr.id
 """
 
-def _row_to_reference(row) -> Reference:
-    return Reference(
-        type=row["reference_type"],
-        key=row["bibtex_key"],
-        author=row["author"],
-        title=row["title"],
-        year=row["year"],
-        description=row["description"],
-        publisher=row["publisher"],
-        journal=row["journal"],
-        volume=row["volume"],
-        pages=row["pages"],
-    )
-
 def get_references():
     result = db.session.execute(text(SELECT)).mappings().all()
-    return [_row_to_reference(row) for row in result]
+    return [Reference.from_db_row(row) for row in result]
 
 def add_reference(reference: Reference):
     sql = text("""
@@ -106,35 +92,12 @@ def multi_delete_references(bibtex_keys: list):
         db.session.execute(sql, {"bibtex_key": key})
     db.session.commit()
 
-def format_like_pattern(search: str) -> str:
-    cleaned = " ".join(search.strip().split())
-    return f"%{cleaned.replace(' ', '%')}%"
-
-def search_references(search : str):
-    sql = text(f"""
-        {SELECT}
-        WHERE lr.reference_type LIKE :search
-        OR lr.bibtex_key LIKE :search
-        OR lr.author LIKE :search
-        OR lr.title LIKE :search
-        OR b.publisher LIKE :search
-        OR a.journal LIKE :search
-        OR a.volume LIKE :search
-        OR a.pages LIKE :search
-        OR CAST(lr.year AS TEXT) LIKE :search
-    """)
-
-    formated_search = format_like_pattern(search)
-    result = db.session.execute(sql, {"search": formated_search}).mappings().all()
-
-    return [_row_to_reference(row) for row in result]
-
 def get_reference(ref_key: str):
     sql = text(f"{SELECT} WHERE lr.bibtex_key = :ref_key")
     row = db.session.execute(sql, {"ref_key": ref_key}).mappings().fetchone()
     if row is None:
         return None
-    return _row_to_reference(row)
+    return Reference.from_db_row(row)
 
 def multi_get_references(bibtex_keys: list):
     references = []
@@ -142,7 +105,7 @@ def multi_get_references(bibtex_keys: list):
         sql = text(f"{SELECT} WHERE lr.bibtex_key = :ref_key")
         row = db.session.execute(sql, {"ref_key": key}).mappings().fetchone()
         if row is not None:
-            references.append(_row_to_reference(row))
+            references.append(Reference.from_db_row(row))
     return references
 
 def update_reference(reference: Reference, old_key):
@@ -204,7 +167,6 @@ def update_reference(reference: Reference, old_key):
                     "pages": reference.pages,
                 },
             )
-
 
         db.session.commit()
     except IntegrityError as e:
