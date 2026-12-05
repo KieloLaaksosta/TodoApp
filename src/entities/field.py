@@ -117,5 +117,11 @@ def get_type(key: str | None) -> RefType | None:
 def get_field(name: str) -> Field:
     return FIELDS[name]
 
+def get_type_names():
+    return [t.display_name for t in REF_TYPES.values()]
+
+def get_field_names():
+    return [f.display_name for f in iter_fields()]
+
 def iter_fields() -> list[Field]:
     return list(FIELDS.values())
