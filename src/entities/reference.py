@@ -11,25 +11,25 @@ class ReferenceValidationError(ValueError):
     pass
 
 def _extract_raw(form) -> dict[str, str]:
-    return {f.name: form.get(f.name) for f in iter_fields()}
+    return {f.key: form.get(f.key) for f in iter_fields()}
 
 def _clean_raw(raw: dict[str, str], ref_type: RefType) -> dict[str, str]:
     cleaned: dict[str, str | None] = {}
     type_key = ref_type.key if ref_type else ""
 
     for f in iter_fields():
-        value = raw.get(f.name)
+        value = raw.get(f.key)
         if value is None:
-            cleaned[f.name] = None
+            cleaned[f.key] = None
             continue
 
         stripped = value.strip()
         if not stripped:
-            cleaned[f.name] = None
+            cleaned[f.key] = None
         elif ref_type is not None and not f.is_allowed(type_key):
-            cleaned[f.name] = None
+            cleaned[f.key] = None
         else:
-            cleaned[f.name] = stripped
+            cleaned[f.key] = stripped
 
     return cleaned
 
@@ -50,7 +50,7 @@ def _parse_year(year_value: str) -> int:
 
 def _validate_cleaned(cleaned: dict[str, str], ref_type: RefType):
     for f in iter_fields():
-        value = cleaned.get(f.name)
+        value = cleaned.get(f.key)
 
         if f.is_required(ref_type.key) and value is None:
             raise ReferenceValidationError(f"Empty {f.display_name.lower()}.")
@@ -115,11 +115,11 @@ class Reference:  # pylint: disable=too-many-instance-attributes
     @classmethod
     def from_db_row(cls, row) -> Reference:
         return Reference(
-            type=row.get("reference_type"),
+            type=get_type(row.get("reference_type")),
             key=row.get("bibtex_key"),
             author=row.get("author"),
             title=row.get("title"),
-            year=row.get("year"),
+            year=int(row.get("year")),
             description=row.get("description"),
             publisher=row.get("publisher"),
             journal=row.get("journal"),

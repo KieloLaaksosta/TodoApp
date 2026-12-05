@@ -35,7 +35,7 @@ def add_reference(reference: Reference):
             sql,
             {
                 "bibtex_key": reference.key,
-                "reference_type": reference.type,
+                "reference_type": reference.type.key,
                 "title": reference.title,
                 "author": reference.author,
                 "year": reference.year,
@@ -124,7 +124,7 @@ def update_reference(reference: Reference, old_key):
             sql,
             {
                 "bibtex_key": reference.key,
-                "reference_type": reference.type,
+                "reference_type": reference.type.key,
                 "title": reference.title,
                 "author": reference.author,
                 "year": reference.year,

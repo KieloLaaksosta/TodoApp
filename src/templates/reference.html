@@ -4,54 +4,54 @@
 
 {% block content %}
 
-  <div class="bibtex-form">
+<div class="bibtex-form">
   <dl>
 
-      <dt>Bibtex Key</dt>
-      <dd><code>{{ ref.key }}</code></dd>
+    <dt>Bibtex Key</dt>
+    <dd><code>{{ ref.key }}</code></dd>
 
-      <dt>Title</dt>
-      <dd>{{ ref.title }}</dd>
+    <dt>Title</dt>
+    <dd>{{ ref.title }}</dd>
 
-      <dt>Author</dt>
-      <dd>{{ ref.author }}</dd>
+    <dt>Author</dt>
+    <dd>{{ ref.author }}</dd>
 
-      <dt>Year</dt>
-      <dd>{{ ref.year }}</dd>
+    <dt>Year</dt>
+    <dd>{{ ref.year }}</dd>
 
-      <dt>Type</dt>
-      <dd>{{ ref.type }}</dd>
+    <dt>Type</dt>
+    <dd>{{ ref.type.display_name }}</dd>
 
-      {% if ref.type == "book" %}
-        <dt>Publisher</dt>
-        <dd>{{ ref.publisher }}</dd>
-      {% elif ref.type == "article" %}
-        <dt>Journal</dt>
-        <dd>{{ ref.journal }}</dd>
-        <dt>Volume</dt>
-        <dd>{{ ref.volume }}</dd>
-        <dt>Pages</dt>
-        <dd>{{ ref.pages }}</dd>
-      {% endif %}
+    {% if ref.type == "book" %}
+    <dt>Publisher</dt>
+    <dd>{{ ref.publisher }}</dd>
+    {% elif ref.type == "article" %}
+    <dt>Journal</dt>
+    <dd>{{ ref.journal }}</dd>
+    <dt>Volume</dt>
+    <dd>{{ ref.volume }}</dd>
+    <dt>Pages</dt>
+    <dd>{{ ref.pages }}</dd>
+    {% endif %}
 
-      <dt>Additional info</dt>
-      <dd>
-        <form action="/add_description/{{ ref.key }}" method="post">
-          <textarea name="description" id="description" rows="5" >{{ ref.description or "" }}</textarea>
-          <button class="save-button" type="submit">Save</button>
-        </form>
-      </dd>
+    <dt>Additional info</dt>
+    <dd>
+      <form action="/add_description/{{ ref.key }}" method="post">
+        <textarea name="description" id="description" rows="5">{{ ref.description or "" }}</textarea>
+        <button class="save-button" type="submit">Save</button>
+      </form>
+    </dd>
 
   </dl>
-  </div>
+</div>
 
-  <div class="form-actions">
-    <a href="/" class="cancel-button">Go back</a>
-    <a href="/edit_reference/{{ ref.key }}" class="submit-button">Edit</a>
-    <form action="/delete_reference" method="post" onsubmit="return confirm('Delete this reference?');">
-      <input type="hidden" name="bibtex_key" value="{{ ref.key }}">
-      <button class="cancel-button" type="submit">Delete</button>
-    </form>
-  </div>
+<div class="form-actions">
+  <a href="/" class="cancel-button">Go back</a>
+  <a href="/edit_reference/{{ ref.key }}" class="submit-button">Edit</a>
+  <form action="/delete_reference" method="post" onsubmit="return confirm('Delete this reference?');">
+    <input type="hidden" name="bibtex_key" value="{{ ref.key }}">
+    <button class="cancel-button" type="submit">Delete</button>
+  </form>
+</div>
 
 {% endblock %}

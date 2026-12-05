@@ -36,7 +36,7 @@ def _get_pattern_filter(searched_fields: list[Field]) -> str:
         return "1 = 0"
 
     return " OR ".join(
-        f"{field.table_name}.{field.name} LIKE :search"
+        f"{field.table_name}.{field.key} LIKE :search"
         for field in searched_fields
     )
 
