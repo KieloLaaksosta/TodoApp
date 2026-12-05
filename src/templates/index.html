@@ -4,6 +4,8 @@
 
 {% block content %}
 
+{% include "_search_form.html" %}
+
 <form action="/bibtex" method="post">
   <table>
     <caption>Reference list</caption>
@@ -16,7 +18,8 @@
         <span class="plus">+</span>
         Generate BibTeX
       </button>
-      <button type="submit" name="submit" value="delete" class="nav-button" onclick="return confirm('Are you sure you want to delete the selected references?\nWARNING: If no references are selected, ALL references will be deleted!');">
+      <button type="submit" name="submit" value="delete" class="nav-button"
+        onclick="return confirm('Are you sure you want to delete the selected references?\nWARNING: If no references are selected, ALL references will be deleted!');">
         <span class="plus">x</span>
         Delete selected
       </button>
@@ -32,7 +35,6 @@
         <th scope="column"></th>
       </tr>
     </thead>
-    {% include "_search_form.html" %}
     <tbody>
       {% for ref in references %}
       <tr>
@@ -54,11 +56,11 @@
 </form>
 
 <script language="JavaScript">
-function toggle(source) {
-  checkboxes = document.getElementsByName('selected');
-  for(var checkbox in checkboxes)
-    checkboxes[checkbox].checked = source.checked;
-}
+  function toggle(source) {
+    checkboxes = document.getElementsByName('selected');
+    for (var checkbox in checkboxes)
+      checkboxes[checkbox].checked = source.checked;
+  }
 </script>
 
 {% endblock %}

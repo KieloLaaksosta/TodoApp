@@ -1,11 +1,9 @@
 {# templates/_search_form.html #}
-{% set action_url = form_action | default("/") %}
 
-<form action="{{ action_url }}" method="get" class="search-form">
+<form action="/search" method="get" class="search-form">
     <div class="search-bar">
         <div class="form-field">
-            <input type="text" id="search" name="search" value="{{ search | default('') }}" maxlength="255"
-                placeholder="filter...">
+            <input type="text" id="search" name="search" value="" maxlength="255" placeholder="filter...">
         </div>
         <div class="form-actions">
             <button type="submit" class="submit-button">
@@ -57,7 +55,7 @@
                     value="{{ current_year }}" class="range-input range-max">
             </div>
         </div>
-    </div> -> dict[str, str]
+    </div>
 </form>
 
 <script>

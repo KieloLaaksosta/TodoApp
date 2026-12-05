@@ -14,6 +14,7 @@ from entities.field import (
     get_field_names,
     get_type_names,
 )
+from entities.search import Search, SearchValidationError
 from repositories.bibtex_repository import (
     create_references_bib_file,
     generate_bibtex,
@@ -23,23 +24,21 @@ from repositories.reference_repository import (
     delete_reference,
     get_reference,
     get_references,
-    search_references,
     update_reference,
     add_description,
     multi_delete_references,
     multi_get_references
 )
+from repositories.search_repository import search_references
 from utils import current_year
 
 @app.route("/", methods=["GET"])
 def render_home():
-    search = request.args.get("search", "")[:255]
-    references = search_references(search)
+    references = get_references()
 
     return render_template(
         "index.html",
         references=references,
-        search=search,
         ref_types=get_type_names(),
         fields=get_field_names(),
         current_year=current_year()
@@ -53,14 +52,23 @@ def new_reference():
         ref_types=get_type_names()
     )
 
-@app.route("/search", methods=["POST"])
+@app.route("/search", methods=["GET"])
 def reference_search():
-    search = request.form.get("search", "")[:255]
+    try:
+        search = Search.from_form(request.args)
+    except SearchValidationError as e:
+        flash(e.args[0])
+        return redirect("/")
 
     references = search_references(search)
-    render_template("index.html", references=references, search=search)
 
-    return redirect("/")
+    return render_template(
+        "index.html",
+        references=references,
+        ref_types=get_type_names(),
+        fields=get_field_names(),
+        current_year=current_year()
+    )
 
 @app.route("/add_reference", methods=["POST"])
 def reference_addition():
@@ -147,7 +155,6 @@ def update_reference_route():
         update_reference(reference, old_key)
     except ValueError as e:
         flash(e.args[0])
-        print("Value")
         return redirect(f"/edit_reference/{old_key}")
 
     flash("Reference updated succesfully.")

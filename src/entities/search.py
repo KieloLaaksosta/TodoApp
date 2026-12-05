@@ -28,8 +28,8 @@ def _parse_seached_type(raw_type: str | None) -> list[RefType]:
         raise SearchValidationError(f"Unknown reference type: {value}")
     return [ref_type]
 
-def _is_field_allowed(field: Field, allowed_type_keys: set[str]) -> bool:
-    return any(field.is_allowed(key) for key in allowed_type_keys)
+def _is_field_allowed(checked_field: Field, allowed_type_keys: set[str]) -> bool:
+    return any(checked_field.is_allowed(key) for key in allowed_type_keys)
 
 def _parse_searched_field(raw_field: str, searched_types: list[RefType]) -> list[Field]:
     value = (raw_field or "").strip()
@@ -39,13 +39,13 @@ def _parse_searched_field(raw_field: str, searched_types: list[RefType]) -> list
         return [f for f in iter_fields() if _is_field_allowed(f, allowed_type_keys)]
 
     try:
-        field = get_field(value)
+        parsed_field = get_field(value)
     except KeyError as e:
         raise SearchValidationError(f"Unknown searched field: {value}") from e
 
-    return [field] if _is_field_allowed(field, allowed_type_keys) else []
+    return [parsed_field] if _is_field_allowed(parsed_field, allowed_type_keys) else []
 
-def _parse_year_range( raw_min: str, raw_max: str):
+def _parse_year_range(raw_min: str, raw_max: str):
     if raw_min is None:
         min_year = MIN_YEAR
     else:
@@ -54,6 +54,9 @@ def _parse_year_range( raw_min: str, raw_max: str):
         except ValueError as e:
             raise SearchValidationError("Invalid year. Must be an integer.") from e
 
+    if min_year == SLIDER_MIN_YEAR:
+        min_year = MIN_YEAR
+
     if min_year < MIN_YEAR:
         raise SearchValidationError(f"Minimum year must be at least {MIN_YEAR}.")
 
@@ -61,9 +64,12 @@ def _parse_year_range( raw_min: str, raw_max: str):
         max_year = current_year()
     else:
         try:
-            raw_max = int(raw_max.strip())
+            max_year = int(raw_max.strip())
         except ValueError as e:
             raise SearchValidationError("Invalid year. Must be an integer.") from e
+
+    if max_year > current_year():
+        raise SearchValidationError(f"Maxumum year can be at most {current_year()}.")
 
     if min_year > max_year:
         raise SearchValidationError(
@@ -78,7 +84,7 @@ class Search:
     searched_fields: list[Field] = field(default_factory=list)
     searched_types: list[RefType] = field(default_factory=list)
     year_min: int = MIN_YEAR
-    year_max: int | None = None
+    year_max: int = current_year()
 
     @classmethod
     def from_form(cls, form: Mapping[str, str]) -> "Search":
