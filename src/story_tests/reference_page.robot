@@ -15,7 +15,7 @@ User Can See Data About The Reference
     Page Should Contain Text    2026
     Page Should Contain Text    testkey
     Page Should Contain Text    testpublisher
-    Page Should Contain Text    book
+    Page Should Contain Text    Book
 
 User Can Add Optional Description
     Fill Field    description    A test description
