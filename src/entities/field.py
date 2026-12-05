@@ -17,7 +17,7 @@ REF_TYPES: dict[str, RefType] = {
 
 @dataclass(frozen=True)
 class Field:
-    name: str
+    key: str
     display_name: str
     table_name: str
     max_len: int | None = None
@@ -36,7 +36,7 @@ ARTICLE_ONLY = frozenset({ARTICLE.key})
 
 FIELDS: dict[str, Field] = {
     "bibtex_key": Field(
-        name="bibtex_key",
+        key="bibtex_key",
         display_name="Bibtex key",
         table_name=BASE_TABLE,
         max_len=100,
@@ -44,7 +44,7 @@ FIELDS: dict[str, Field] = {
         allowed_for=ALL_TYPES,
     ),
     "reference_type": Field(
-        name="reference_type",
+        key="reference_type",
         display_name="Reference type",
         table_name=BASE_TABLE,
         max_len=None,
@@ -52,7 +52,7 @@ FIELDS: dict[str, Field] = {
         allowed_for=ALL_TYPES,
     ),
     "title": Field(
-        name="title",
+        key="title",
         display_name="Title",
         table_name=BASE_TABLE,
         max_len=255,
@@ -60,7 +60,7 @@ FIELDS: dict[str, Field] = {
         allowed_for=ALL_TYPES,
     ),
     "author": Field(
-        name="author",
+        key="author",
         display_name="Author name",
         table_name=BASE_TABLE,
         max_len=255,
@@ -68,7 +68,7 @@ FIELDS: dict[str, Field] = {
         allowed_for=ALL_TYPES,
     ),
     "year": Field(
-        name="year",
+        key="year",
         display_name="Year",
         table_name=BASE_TABLE,
         max_len=None,
@@ -76,7 +76,7 @@ FIELDS: dict[str, Field] = {
         allowed_for=ALL_TYPES,
     ),
     "description": Field(
-        name="description",
+        key="description",
         display_name="Description",
         table_name=BASE_TABLE,
         max_len=255,
@@ -84,7 +84,7 @@ FIELDS: dict[str, Field] = {
         allowed_for=ALL_TYPES,
     ),
     "publisher": Field(
-        name="publisher",
+        key="publisher",
         display_name="Publisher name",
         table_name="books",
         max_len=255,
@@ -92,7 +92,7 @@ FIELDS: dict[str, Field] = {
         allowed_for=BOOK_ONLY,
     ),
     "journal": Field(
-        name="journal",
+        key="journal",
         display_name="Journal name",
         table_name="articles",
         max_len=255,
@@ -100,7 +100,7 @@ FIELDS: dict[str, Field] = {
         allowed_for=ARTICLE_ONLY,
     ),
     "volume": Field(
-        name="volume",
+        key="volume",
         display_name="Volume",
         table_name="articles",
         max_len=255,
@@ -108,7 +108,7 @@ FIELDS: dict[str, Field] = {
         allowed_for=ARTICLE_ONLY,
     ),
     "pages": Field(
-        name="pages",
+        key="pages",
         display_name="Pages",
         table_name="articles",
         max_len=255,
@@ -117,9 +117,7 @@ FIELDS: dict[str, Field] = {
     ),
 }
 
-def get_type(key: str | None) -> RefType | None:
-    if key is None:
-        return None
+def get_type(key: str) -> RefType:
     return REF_TYPES.get(key)
 
 def get_field(name: str) -> Field:

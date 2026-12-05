@@ -44,7 +44,7 @@
         </th>
         <td class="truncate" onclick="window.location='/reference/{{ ref.key }}'">{{ ref.title }}</td>
         <td class="truncate" onclick="window.location='/reference/{{ ref.key }}'">{{ ref.author }}</td>
-        <td class="truncate" onclick="window.location='/reference/{{ ref.key }}'">{{ ref.type }}</td>
+        <td class="truncate" onclick="window.location='/reference/{{ ref.key }}'">{{ ref.type.display_name }}</td>
         <td class="truncate" onclick="window.location='/reference/{{ ref.key }}'">{{ ref.year }}</td>
         <td>
           <a href="/edit_reference/{{ ref.key }}" class="submit-button">Edit</a>

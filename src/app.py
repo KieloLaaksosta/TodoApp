@@ -11,8 +11,8 @@ from entities.reference import (
     ReferenceValidationError,
 )
 from entities.field import (
-    get_field_names,
-    get_type_names,
+    FIELDS,
+    REF_TYPES,
 )
 from entities.search import Search, SearchValidationError
 from repositories.bibtex_repository import (
@@ -39,8 +39,8 @@ def render_home():
     return render_template(
         "index.html",
         references=references,
-        ref_types=get_type_names(),
-        fields=get_field_names(),
+        ref_types=REF_TYPES.values(),
+        fields=FIELDS.values(),
         current_year=current_year()
     )
 
@@ -49,7 +49,7 @@ def new_reference():
     return render_template(
         "new_reference.html",
         current_year=current_year(),
-        ref_types=get_type_names()
+        ref_types=REF_TYPES.values()
     )
 
 @app.route("/search", methods=["GET"])
@@ -65,8 +65,8 @@ def reference_search():
     return render_template(
         "index.html",
         references=references,
-        ref_types=get_type_names(),
-        fields=get_field_names(),
+        ref_types=REF_TYPES.values(),
+        fields=FIELDS.values(),
         current_year=current_year()
     )
 
@@ -138,7 +138,7 @@ def edit_reference(ref_key):
     old_key=ref.key
     return render_template(
         "edit_reference.html",
-        ref_types=get_type_names(),
+        ref_types=REF_TYPES.values(),
         ref=ref,
         old_key=old_key
     )

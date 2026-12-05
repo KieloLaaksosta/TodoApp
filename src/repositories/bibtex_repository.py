@@ -1,12 +1,13 @@
 from utils import DATA_DIR
+from entities.reference import Reference
 
 def bibtex_proof(text: str):
     return text.replace('"', '{"}')
 
-def generate_bibtex(references: list):
+def generate_bibtex(references: list[Reference]):
     bibtex = ""
     for ref in references:
-        bibtex += f"@{ref.type}"
+        bibtex += f"@{ref.type.key}"
         bibtex += "{"
         bibtex += f"{ref.key},\n"
         bibtex += f"""    author = "{bibtex_proof(ref.author)}",\n"""

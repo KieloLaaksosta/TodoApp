@@ -35,7 +35,7 @@ def add_reference(reference: Reference):
             sql,
             {
                 "bibtex_key": reference.key,
-                "reference_type": reference.type,
+                "reference_type": reference.type.key,
                 "title": reference.title,
                 "author": reference.author,
                 "year": reference.year,
@@ -114,7 +114,7 @@ def multi_get_references(bibtex_keys: list):
         sql = text(f"{SELECT} WHERE lr.bibtex_key = :ref_key")
         row = db.session.execute(sql, {"ref_key": key}).mappings().fetchone()
         if row is not None:
-            references.append(_row_to_reference(row))
+            references.append(Reference.from_db_row(row))
     return references
 
 def update_reference(reference: Reference, old_key):
@@ -133,7 +133,7 @@ def update_reference(reference: Reference, old_key):
             sql,
             {
                 "bibtex_key": reference.key,
-                "reference_type": reference.type,
+                "reference_type": reference.type.key,
                 "title": reference.title,
                 "author": reference.author,
                 "year": reference.year,

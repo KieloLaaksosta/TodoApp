@@ -22,7 +22,8 @@
             <select id="reference_type" name="reference_type">
                 <option value="all" {% if reference_type | default('all')=='all' %}selected{% endif %}>all</option>
                 {% for ref_type in ref_types %}
-                <option value="{{ ref_type }}" {% if reference_type==ref_type %}selected{% endif %}>{{ ref_type }}
+                <option value="{{ ref_type.key }}">{{
+                    ref_type.display_name }}
                 </option>
                 {% endfor %}
             </select>
@@ -33,7 +34,7 @@
             <select id="searched_field" name="searched_field">
                 <option value="all" {% if searched_field | default('all')=='all' %}selected{% endif %}>all</option>
                 {% for field in fields %}
-                <option value="{{ field }}" {% if searched_field==field %}selected{% endif %}>{{ field }}</option>
+                <option value="{{ field.key }}">{{ field.display_name }}</option>
                 {% endfor %}
             </select>
         </div>
