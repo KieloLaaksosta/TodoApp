@@ -113,7 +113,7 @@ class Reference:  # pylint: disable=too-many-instance-attributes
         )
 
     @classmethod
-    def from_db_row(cls, row) -> Reference:
+    def from_db_row(cls, row) -> "Reference":
         return Reference(
             type=get_type(row.get("reference_type")),
             key=row.get("bibtex_key"),
