@@ -20,7 +20,7 @@ class TestDOIrepository(unittest.TestCase):
         self.assertEqual(result,  "https://api.crossref.org/works/10.1207/s15430421tip4102_2")
     
     def test_get_article_metadata(self):
-        result= get_metadata(self.article_url)
+        result= get_metadata(self.article_doi)
 
         metadata= {
             "type":"article",
@@ -35,7 +35,7 @@ class TestDOIrepository(unittest.TestCase):
         self.assertEqual(result, metadata)
 
     def test_get_book_metadata(self):
-        result= get_metadata(self.book_url)
+        result= get_metadata(self.book_doi)
 
         metadata={
             "type": "book",
@@ -48,4 +48,9 @@ class TestDOIrepository(unittest.TestCase):
         self.assertEqual(result, metadata)
 
     def test_get_metadata_valuerror(self):
-        pass
+        doi='10.5555/217826'
+
+        with self.assertRaises(ValueError) as error:
+            get_metadata(doi)
+
+        self.assertEqual(str(error.exception), 'No result')
