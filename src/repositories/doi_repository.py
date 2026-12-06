@@ -1,5 +1,5 @@
-import requests
 import re
+import requests
 
 def valid_acm(url):
     prefix='https://dl.acm.org/doi/'
@@ -12,9 +12,9 @@ def extract_doi(url):
     return doi
 
 def valid_doi(doi):
-    format=r'^10\.\d{4,9}/\S+$'
-    
-    if not re.match(format, doi):
+    pattern=r'^10\.\d{4,9}/\S+$'
+
+    if not re.match(pattern, doi):
         raise ValueError('Invalid DOI')
 
 def generate_request_url(doi):
@@ -22,28 +22,27 @@ def generate_request_url(doi):
 
 def get_json_file(request_url):
     try:
-        response=requests.get(request_url)
+        response=requests.get(request_url, timeout=10)
         response.raise_for_status()
         return response.json()['message']
-    except (requests.exceptions.RequestException, ValueError, KeyError):
-        raise ValueError('No result')
+    except (requests.exceptions.RequestException, ValueError, KeyError) as exc:
+        raise ValueError('No result') from exc
 
 def get_authors(json_file):
     author_list=json_file.get('author', [])
     authors=[f"{a.get('family','')}, {a.get('given','')}" for a in author_list]
     return ' and '.join(authors)
 
-def get_optional_fields(type, json_file):
-    if type=='article':
+def get_optional_fields(ref_type, json_file):
+    if ref_type=='article':
         return {
             "journal": json_file.get('container-title',[None])[0],
             "volume": json_file.get('volume'),
             "pages": json_file.get('page')
         }
-    if type=='book':
-        return {"publisher": json_file.get('publisher')}       
-
-    return {}                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             
+    if ref_type=='book':
+        return {"publisher": json_file.get('publisher')}
+    return {}
 
 def get_metadata(doi):
     valid_doi(doi)
