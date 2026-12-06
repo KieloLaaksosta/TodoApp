@@ -1,5 +1,11 @@
 import requests
 
+
+
+def extract_doi(url):
+    doi=url.split('/doi/')[1]
+    return doi
+
 def generate_request_url(doi):
     return "https://api.crossref.org/works/"+doi
 
