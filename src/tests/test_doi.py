@@ -5,10 +5,7 @@ from repositories.doi_repository import generate_request_url, get_metadata, extr
 class TestDOIrepository(unittest.TestCase):
     def setUp(self):
         self.article_doi= "10.1207/s15430421tip4102_2"
-        self.article_url="https://api.crossref.org/works/10.1207/s15430421tip4102_2"
-
         self.book_doi="10.1007/978-3-030-59706-1"
-        self.book_url="https://api.crossref.org/works/10.1007/978-3-030-59706-1"
 
     def test_extract_doi(self):
         url="https://dl.acm.org/doi/10.1145/2380552.2380613"
