@@ -63,5 +63,3 @@ def get_metadata(doi):
     metadata.update(get_optional_fields(ref_type, json_file))
 
     return metadata
-
-#python3 src/repositories/doi_repository.py
