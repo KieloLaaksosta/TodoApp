@@ -1,8 +1,11 @@
 import requests
 
-
+def valid_acm(url):
+    if not url.startswith('https://dl.acm.org/doi/'):
+        raise ValueError('Invalid ACM URL')
 
 def extract_doi(url):
+    valid_acm(url)
     doi=url.split('/doi/')[1]
     return doi
 
