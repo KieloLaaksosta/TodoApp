@@ -1,0 +1,115 @@
+{# templates/_search_form.html #}
+
+<form action="/search" method="get" class="search-form">
+    <div class="search-bar">
+        <div class="form-field">
+            <input type="text" id="search" name="search" value="" maxlength="255" placeholder="filter...">
+        </div>
+        <div class="form-actions">
+            <button type="submit" class="submit-button">
+                Filter
+            </button>
+            <button type="button" class="advanced-button" id="toggle-advanced"
+                aria-expanded="{{ 'true' if has_advanced else 'false' }}" aria-controls="advanced-search">
+                Advanced
+            </button>
+        </div>
+    </div>
+
+    <div id="advanced-search" class="advanced-search" {% if not has_advanced %}hidden{% endif %}>
+        <div class="form-field">
+            <label for="reference_type">Reference type:</label>
+            <select id="reference_type" name="reference_type">
+                <option value="all" {% if reference_type | default('all')=='all' %}selected{% endif %}>all</option>
+                {% for ref_type in ref_types %}
+                <option value="{{ ref_type.key }}">{{
+                    ref_type.display_name }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="form-field">
+            <label for="searched_field">Searched field:</label>
+            <select id="searched_field" name="searched_field">
+                <option value="all" {% if searched_field | default('all')=='all' %}selected{% endif %}>all</option>
+                {% for field in fields %}
+                <option value="{{ field.key }}">{{ field.display_name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="form-field year-range-field">
+            <div class="year-range-header">
+                <span>Year range:</span>
+                <output id="year-range-display" aria-live="polite">
+                    <span id="year-min-label"> 1900 </span> – <span id="year-max-label">{{ current_year }}</span>
+                </output>
+            </div>
+
+            <div class="dual-range" data-min="1900" data-max="{{ current_year }}">
+                <label for="year_min" class="visually-hidden">Min year</label>
+                <input type="range" id="year_min" name="year_min" min="1900" max="{{ current_year }}" step="1"
+                    value="1900" class="range-input range-min">
+                <label for="year_max" class="visually-hidden">Max year</label>
+                <input type="range" id="year_max" name="year_max" min="1900" max="{{ current_year }}" step="1"
+                    value="{{ current_year }}" class="range-input range-max">
+            </div>
+        </div>
+    </div>
+</form>
+
+<script>
+    (() => {
+        const minInput = document.getElementById("year_min");
+        const maxInput = document.getElementById("year_max");
+        const minLabel = document.getElementById("year-min-label");
+        const maxLabel = document.getElementById("year-max-label");
+        const fill = document.getElementById("year-range-fill");
+
+        function formatYearLabel(year) {
+            return year === 1900 ? "1" : String(year);
+        }
+
+        function syncYearRange(changed) {
+            if (!minInput || !maxInput) return;
+
+            let minVal = Number(minInput.value);
+            let maxVal = Number(maxInput.value);
+
+            if (minVal > maxVal) {
+                if (changed === "min") {
+                    maxVal = minVal;
+                    maxInput.value = String(maxVal);
+                } else {
+                    minVal = maxVal;
+                    minInput.value = String(minVal);
+                }
+            }
+
+            if (minLabel) minLabel.textContent = formatYearLabel(minVal);
+            if (maxLabel) maxLabel.textContent = maxVal;
+        }
+
+        minInput?.addEventListener("input", () => syncYearRange("min"));
+        maxInput?.addEventListener("input", () => syncYearRange("max"));
+        syncYearRange();
+
+        document.addEventListener("click", (event) => {
+            if (!(event.target instanceof Element)) return;
+
+            const button = event.target.closest("#toggle-advanced");
+            if (!button) return;
+
+            const panelId = button.getAttribute("aria-controls");
+            const panel = panelId ? document.getElementById(panelId) : null;
+            if (!panel) return;
+
+            const isExpanded = button.getAttribute("aria-expanded") === "true";
+            const nextExpanded = !isExpanded;
+
+            button.setAttribute("aria-expanded", String(nextExpanded));
+            panel.hidden = !nextExpanded;
+        });
+    })();
+</script>

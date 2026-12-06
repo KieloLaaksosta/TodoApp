@@ -8,10 +8,14 @@ from flask import (
 )
 from config import app
 from entities.reference import (
-    REF_TYPES,
     Reference,
     ReferenceValidationError,
 )
+from entities.field import (
+    FIELDS,
+    REF_TYPES,
+)
+from entities.search import Search, SearchValidationError
 from repositories.bibtex_repository import (
     create_references_bib_file,
     generate_bibtex,
@@ -21,7 +25,6 @@ from repositories.reference_repository import (
     delete_reference,
     get_reference,
     get_references,
-    search_references,
     update_reference,
     add_description,
     multi_delete_references,
@@ -31,27 +34,47 @@ from repositories.doi_repository import (
     get_metadata,
     extract_doi
 )
+from repositories.search_repository import search_references
 from utils import current_year
 
 @app.route("/", methods=["GET"])
 def render_home():
-    search = request.args.get("search", "")[:255]
-    references = search_references(search)
+    references = get_references()
 
-    return render_template("index.html", references=references, search=search)
+    return render_template(
+        "index.html",
+        references=references,
+        ref_types=REF_TYPES.values(),
+        fields=FIELDS.values(),
+        current_year=current_year()
+    )
 
 @app.route("/new_reference")
 def new_reference():
-    return render_template("new_reference.html", current_year=current_year(), ref_types=REF_TYPES, metadata={})
+    return render_template(
+        "new_reference.html",
+        current_year=current_year(),
+        ref_types=REF_TYPES.values(),
+        metadata={}
+    )
 
-@app.route("/search", methods=["POST"])
+@app.route("/search", methods=["GET"])
 def reference_search():
-    search = request.form.get("search", "")[:255]
+    try:
+        search = Search.from_form(request.args)
+    except SearchValidationError as e:
+        flash(e.args[0])
+        return redirect("/")
 
     references = search_references(search)
-    render_template("index.html", references=references, search=search)
 
-    return redirect("/")
+    return render_template(
+        "index.html",
+        references=references,
+        ref_types=REF_TYPES.values(),
+        fields=FIELDS.values(),
+        current_year=current_year()
+    )
 
 @app.route("/add_reference", methods=["POST"])
 def reference_addition():
@@ -72,14 +95,18 @@ def reference_addition():
 @app.route("/bibtex", methods=["POST"])
 def selection_handler():
     selected = request.form.getlist("selected")
-    if len(selected) == 0:
-        flash("No references selected!")
-        return redirect("/")
     if request.form["submit"] == "delete":
+        if len(selected) == 0:
+            flash("No references selected!")
+            return redirect("/")
         multi_delete_references(selected)
         flash(f"Deleted references {", ".join(selected)}")
         return redirect("/")
     if request.form["submit"] == "bibtex":
+        if len(selected) == 0:
+            references = get_references()
+            bibtex = generate_bibtex(references)
+            return render_template("bibtex.html", bibtex=bibtex)
         references = multi_get_references(selected)
         bibtex = generate_bibtex(references)
         return render_template("bibtex.html", bibtex=bibtex)
@@ -115,7 +142,12 @@ def description_addition(ref_key):
 def edit_reference(ref_key):
     ref= get_reference(ref_key)
     old_key=ref.key
-    return render_template("edit_reference.html", ref_types=REF_TYPES, ref=ref, old_key=old_key)
+    return render_template(
+        "edit_reference.html",
+        ref_types=REF_TYPES.values(),
+        ref=ref,
+        old_key=old_key
+    )
 
 @app.route("/update_reference", methods=["POST"])
 def update_reference_route():
@@ -129,7 +161,6 @@ def update_reference_route():
         update_reference(reference, old_key)
     except ValueError as e:
         flash(e.args[0])
-        print("Value")
         return redirect(f"/edit_reference/{old_key}")
 
     flash("Reference updated succesfully.")
@@ -155,4 +186,9 @@ def parse_metadata_route():
         flash(e.args[0])
         return redirect("/new_reference")
 
-    return render_template("new_reference.html", current_year=current_year(), ref_types=REF_TYPES, metadata=metadata)
+    return render_template(
+    "new_reference.html",
+    current_year=current_year(),
+    ref_types=REF_TYPES.values(),
+    metadata=metadata
+    )

@@ -24,8 +24,9 @@
             <label for="reference_type">Reference type:</label>
             <select id="reference_type" name="reference_type" onchange="changeFields(this.value)">
                 {% for ref_type in ref_types %}
-                <option value="{{ metadata['type'] | default(ref_type, true) }}">
-                    {{ metadata['type'] | default(ref_type, true) }}
+                <option value="{{ ref_type.key }}"
+                    {% if metadata and metadata.type == ref_type.key %}selected{% endif %}>
+                    {{ ref_type.display_name }}
                 </option>
                 {% endfor %}
             </select>
@@ -73,7 +74,7 @@
 
         <div class="form-field">
             <label for="description">Additional info (optional):</label>
-            <textarea name="description" id="description" rows="5" ></textarea>
+            <textarea name="description" id="description" rows="5"></textarea>
         </div>
 
         <div class="form-actions">
@@ -87,18 +88,18 @@
 </div>
 
 <script>
-function changeFields(selectedType)   {
-    document.querySelectorAll("[data-ref-type]").forEach(element => {
-        const active = element.dataset.refType === selectedType;
-        element.hidden = !active;
-        element.querySelectorAll("input").forEach(input => {
-            input.disabled = !active;
-            input.required = active;
+    function changeFields(selectedType) {
+        document.querySelectorAll("[data-ref-type]").forEach(element => {
+            const active = element.dataset.refType === selectedType;
+            element.hidden = !active;
+            element.querySelectorAll("input").forEach(input => {
+                input.disabled = !active;
+                input.required = active;
+            });
         });
-    });
-}
+    }
 
-changeFields(document.getElementById("reference_type").value);
+    changeFields(document.getElementById("reference_type").value);
 
 </script>
 
