@@ -140,6 +140,6 @@ def parse_metadata_route():
         metadata= get_metadata(doi)
     except ValueError as e:
         flash(e.args[0])
-        return redirect("/")
+        return redirect("/new_reference")
 
     return render_template("new_reference.html", current_year=current_year(), ref_types=REF_TYPES, metadata=metadata)
