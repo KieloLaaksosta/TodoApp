@@ -248,13 +248,15 @@ input[type="checkbox"] {
   background-color: var(--neutral-1);
 }
 
-.submit-button {
+.submit-button,
+.save-button {
   background-color: var(--darkgreen);
   color: var(--white);
   border: none;
 }
 
-.submit-button:hover {
+.submit-button:hover,
+.save-button:hover {
   background-color: var(--green);
 }
 
@@ -356,4 +358,15 @@ dt {
 dd {
   margin: 0;
   grid-column-start: 2;
+}
+
+textarea {
+  font: inherit;
+  font-size: var(--font-size-content);
+  padding: 0.5rem;
+  border: 1px solid var(--neutral-1);
+  border-radius: 6px;
+  width: 100%;
+  box-sizing: border-box;
+  resize: vertical;
 }
