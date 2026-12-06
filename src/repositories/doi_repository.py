@@ -1,13 +1,21 @@
 import requests
+import re
 
 def valid_acm(url):
-    if not url.startswith('https://dl.acm.org/doi/'):
+    prefix='https://dl.acm.org/doi/'
+    if not url.startswith(prefix) or not url[len(prefix):].strip():
         raise ValueError('Invalid ACM URL')
 
 def extract_doi(url):
     valid_acm(url)
     doi=url.split('/doi/')[1]
     return doi
+
+def valid_doi(doi):
+    format=r'^10\.\d{4,9}/\S+$'
+    
+    if not re.match(format, doi):
+        raise ValueError('Invalid DOI')
 
 def generate_request_url(doi):
     return "https://api.crossref.org/works/"+doi
@@ -38,6 +46,8 @@ def get_optional_fields(type, json_file):
     return {}                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             
 
 def get_metadata(doi):
+    valid_doi(doi)
+
     request_url=generate_request_url(doi)
 
     json_file=get_json_file(request_url)

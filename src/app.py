@@ -4,6 +4,7 @@ from flask import (
     render_template,
     request,
     send_file,
+    url_for
 )
 from config import app
 from entities.reference import (
@@ -27,7 +28,8 @@ from repositories.reference_repository import (
     multi_get_references
 )
 from repositories.doi_repository import (
-    get_metadata
+    get_metadata,
+    extract_doi
 )
 from utils import current_year
 
@@ -133,9 +135,20 @@ def update_reference_route():
     flash("Reference updated succesfully.")
     return redirect("/reference/" + reference.key)
 
-@app.route("/parse_metadata", methods=["POST"])
+@app.route("/search_acm", methods=["POST"])
+def search_acm():
+    url=request.form.get("url","")
+    try:
+        doi=extract_doi(url)
+    except ValueError as e:
+        flash(e.args[0])
+        return redirect("/new_reference")
+
+    return redirect(url_for("parse_metadata_route", doi=doi))
+
+@app.route("/parse_metadata", methods=["POST", "GET"])
 def parse_metadata_route():
-    doi=request.form["doi"]
+    doi=request.args.get("doi") or request.form.get("doi","")
     try:
         metadata= get_metadata(doi)
     except ValueError as e:
