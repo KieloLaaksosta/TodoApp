@@ -52,10 +52,19 @@ class TestDOIrepository(unittest.TestCase):
 
         self.assertEqual(result, metadata)
 
-    def test_get_metadata_valuerror(self):
+    def test_get_metadata_no_result(self):
         doi='10.5555/217826'
 
         with self.assertRaises(ValueError) as error:
             get_metadata(doi)
 
         self.assertEqual(str(error.exception), 'No result')
+
+    def test_get_metadata_invalid_doi(self):
+        doi='11.234'
+
+        with self.assertRaises(ValueError) as error:
+            get_metadata(doi)
+
+        self.assertEqual(str(error.exception), 'Invalid DOI')
+

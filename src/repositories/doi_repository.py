@@ -1,5 +1,5 @@
-import requests
 import re
+import requests
 
 def valid_acm(url):
     prefix='https://dl.acm.org/doi/'
@@ -41,9 +41,8 @@ def get_optional_fields(type, json_file):
             "pages": json_file.get('page')
         }
     if type=='book':
-        return {"publisher": json_file.get('publisher')}       
-
-    return {}                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             
+        return {"publisher": json_file.get('publisher')}
+    return {}
 
 def get_metadata(doi):
     valid_doi(doi)
@@ -64,5 +63,3 @@ def get_metadata(doi):
     metadata.update(get_optional_fields(ref_type, json_file))
 
     return metadata
-
-#python3 src/repositories/doi_repository.py
