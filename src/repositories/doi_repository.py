@@ -1,7 +1,7 @@
 import re
 import requests
 
-def valid_url(url):
+def get_prefix(url):
     prefix_acm = 'https://dl.acm.org/doi/'
     prefix_doiorg = 'https://doi.org/'
 
@@ -18,9 +18,14 @@ def valid_url(url):
     raise ValueError('Undefined URL')
 
 def extract_doi(url):
-    prefix=valid_url(url)
-    doi=url.split(prefix,1)[1]
-    return doi
+    prefix = get_prefix(url)
+    remaining = url.split(prefix, 1)[1]
+
+    match = re.search(r'10\.\d{4,9}/\S+', remaining)
+    if not match:
+        raise ValueError('Invalid DOI')
+
+    return match.group()
 
 def valid_doi(doi):
     pattern=r'^10\.\d{4,9}/\S+$'
