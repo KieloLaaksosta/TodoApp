@@ -24,6 +24,7 @@
 body {
   padding-left: 2rem;
   padding-right: 2rem;
+  padding-bottom: 5rem;
   background-color: var(--white);
   color: var(--dark);
   font-family: var(--font-sans);
@@ -367,9 +368,9 @@ input[type="checkbox"] {
   line-height: 1;
   font-size: 0.65rem;
   padding: 2px 4px;
-  border: 1px solid var(--darkgreen);
+  border: 1px solid var(--green);
   border-radius: 4px;
-  background-color: var(--darkgreen);
+  background-color: var(--green);
   color: var(--white);
   cursor: pointer;
   transition: background-color 0.15s ease, color 0.15s ease;
