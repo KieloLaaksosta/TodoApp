@@ -62,6 +62,8 @@ def _generate_query(search: Search):
             AND (
                 {pattern_filter}
             )
+        ORDER BY
+            {BASE_TABLE}.id
     """)
 
 def _generate_params(search: Search) -> dict[str, Any]:
