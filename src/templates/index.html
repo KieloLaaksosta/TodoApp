@@ -6,7 +6,7 @@
 
 {% include "_search_form.html" %}
 
-<form action="/bibtex" method="post">
+<form action="/bibtex" method="post" id="references-form">
   <table>
     <caption>Reference list</caption>
     <div class="nav-container">
@@ -18,7 +18,7 @@
         <span class="plus">+</span>
         Generate BibTeX
       </button>
-      <button type="submit" name="submit" value="delete" class="nav-button"
+      <button type="submit" name="submit" value="delete" class="nav-button" id="delete-selected-btn"
         onclick="return confirm('Are you sure you want to delete the selected references?\nWARNING: If no references are selected, ALL references will be deleted!');">
         <span class="plus">x</span>
         Delete selected
@@ -26,7 +26,7 @@
     </div>
     <thead>
       <tr>
-        <th scope="column"><input type="checkbox" name="select_all" id="select_all" onchange="toggle(select_all)"></th>
+        <th scope="column"><input type="checkbox" name="select_all" id="select_all"></th>
         <th scope="column">Key</th>
         <th scope="column">Title</th>
         <th scope="column">Author</th>
@@ -38,9 +38,9 @@
     <tbody>
       {% for ref in references %}
       <tr>
-        <td><input type="checkbox" id="{{ ref.key }}" value="{{ ref.key }}" name="selected"></td>
+        <td><input type="checkbox" id="{{ ref.key }}" value="{{ ref.key }}" name="selected" class="ref-checkbox"></td>
         <th class="truncate" style="max-width:70" scope="row" onclick="window.location='/reference/{{ ref.key }}'">
-          {{ref.key }}
+          {{ ref.key }}
         </th>
         <td class="truncate" onclick="window.location='/reference/{{ ref.key }}'">{{ ref.title }}</td>
         <td class="truncate" onclick="window.location='/reference/{{ ref.key }}'">{{ ref.author }}</td>
@@ -55,12 +55,76 @@
   </table>
 </form>
 
-<script language="JavaScript">
-  function toggle(source) {
-    checkboxes = document.getElementsByName('selected');
-    for (var checkbox in checkboxes)
-      checkboxes[checkbox].checked = source.checked;
-  }
+<script>
+  (() => {
+    const COOKIE_NAME = "selected_refs";
+    const form = document.getElementById("references-form");
+    const selectAllCheckbox = document.getElementById("select_all");
+    const checkboxes = Array.from(document.querySelectorAll(".ref-checkbox"));
+
+    function getSavedSelections() {
+      const match = document.cookie
+        .split("; ")
+        .find((row) => row.startsWith(COOKIE_NAME + "="));
+      if (!match) return new Set();
+      try {
+        const rawValue = match.slice(COOKIE_NAME.length + 1);
+        const parsed = JSON.parse(decodeURIComponent(rawValue));
+        return new Set(Array.isArray(parsed) ? parsed : []);
+      } catch {
+        return new Set();
+      }
+    }
+
+    function saveSelections(selectionSet) {
+      if (selectionSet.size === 0) {
+        document.cookie = `${COOKIE_NAME}=; path=/; max-age=0; SameSite=Strict`;
+        return;
+      }
+      const serialized = encodeURIComponent(JSON.stringify([...selectionSet]));
+      document.cookie = `${COOKIE_NAME}=${serialized}; path=/; max-age=${3600 * 2}; SameSite=Strict`;
+    }
+
+    function updateSelectAllState() {
+      if (!selectAllCheckbox || checkboxes.length === 0) return;
+      selectAllCheckbox.checked = checkboxes.every((cb) => cb.checked);
+    }
+
+    function loadSelections() {
+      const saved = getSavedSelections();
+      checkboxes.forEach((cb) => {
+        cb.checked = saved.has(cb.value);
+      });
+      updateSelectAllState();
+    }
+
+    function syncCheckboxesToCookie(targetCheckboxes) {
+      const saved = getSavedSelections();
+      targetCheckboxes.forEach((cb) => {
+        if (cb.checked) {
+          saved.add(cb.value);
+        } else {
+          saved.delete(cb.value);
+        }
+      });
+      saveSelections(saved);
+      updateSelectAllState();
+    }
+
+    selectAllCheckbox?.addEventListener("change", () => {
+      checkboxes.forEach((cb) => {
+        cb.checked = selectAllCheckbox.checked;
+      });
+      syncCheckboxesToCookie(checkboxes);
+    });
+
+    checkboxes.forEach((cb) => {
+      cb.addEventListener("change", () => syncCheckboxesToCookie([cb]));
+    });
+
+    loadSelections();
+    window.addEventListener("pageshow", loadSelections);
+  })();
 </script>
 
 {% endblock %}
