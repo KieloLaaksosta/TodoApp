@@ -27,11 +27,41 @@
     <thead>
       <tr>
         <th scope="column"><input type="checkbox" name="select_all" id="select_all"></th>
-        <th scope="column">Key</th>
-        <th scope="column">Title</th>
-        <th scope="column">Author</th>
-        <th scope="column">Type</th>
-        <th scope="column">Year</th>
+        <th scope="column" data-column-index="1" data-sort-type="text">
+          Key
+          <span class="sort-controls">
+            <button type="button" class="sort-button" data-dir="asc" aria-label="Sort Key ascending">▲</button>
+            <button type="button" class="sort-button" data-dir="desc" aria-label="Sort Key descending">▼</button>
+          </span>
+        </th>
+        <th scope="column" data-column-index="2" data-sort-type="text">
+          Title
+          <span class="sort-controls">
+            <button type="button" class="sort-button" data-dir="asc" aria-label="Sort Title ascending">▲</button>
+            <button type="button" class="sort-button" data-dir="desc" aria-label="Sort Title descending">▼</button>
+          </span>
+        </th>
+        <th scope="column" data-column-index="3" data-sort-type="text">
+          Author
+          <span class="sort-controls">
+            <button type="button" class="sort-button" data-dir="asc" aria-label="Sort Author ascending">▲</button>
+            <button type="button" class="sort-button" data-dir="desc" aria-label="Sort Author descending">▼</button>
+          </span>
+        </th>
+        <th scope="column" data-column-index="4" data-sort-type="text">
+          Type
+          <span class="sort-controls">
+            <button type="button" class="sort-button" data-dir="asc" aria-label="Sort Type ascending">▲</button>
+            <button type="button" class="sort-button" data-dir="desc" aria-label="Sort Type descending">▼</button>
+          </span>
+        </th>
+        <th scope="column" data-column-index="5" data-sort-type="number">
+          Year
+          <span class="sort-controls">
+            <button type="button" class="sort-button" data-dir="asc" aria-label="Sort Year ascending">▲</button>
+            <button type="button" class="sort-button" data-dir="desc" aria-label="Sort Year descending">▼</button>
+          </span>
+        </th>
         <th scope="column"></th>
       </tr>
     </thead>
