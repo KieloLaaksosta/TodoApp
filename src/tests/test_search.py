@@ -4,7 +4,6 @@ from unittest.mock import patch
 from entities.search import (
     MAX_TEXT_LEN,
     MIN_YEAR,
-    SLIDER_MIN_YEAR,
     Search,
     SearchValidationError,
     _parse_seached_type,
@@ -94,15 +93,12 @@ class TestSearchValidation(unittest.TestCase):
             _parse_searched_field("nonexistent_field_xyz", all_types)
 
     @patch("entities.search.current_year", return_value=2026)
-    def test_parse_year_range_valid_and_slider_min(self, _mock_year):
+    def test_parse_year_range_valid(self, _mock_year):
         self.assertEqual(_parse_year_range(None, None), (MIN_YEAR, 2026))
         self.assertEqual(_parse_year_range(" 2000 ", " 2026 "), (2000, 2026))
         self.assertEqual(_parse_year_range("2020", "2020"), (2020, 2020))
-
-        self.assertEqual(
-            _parse_year_range(str(SLIDER_MIN_YEAR), "2025"),
-            (MIN_YEAR, 2025),
-        )
+        self.assertEqual(_parse_year_range("1900", "2025"), (1900, 2025))
+        self.assertEqual(_parse_year_range("1", "2025"), (1, 2025))
 
     @patch("entities.search.current_year", return_value=2026)
     def test_parse_year_range_invalid(self, _mock_year):

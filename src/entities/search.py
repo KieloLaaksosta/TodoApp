@@ -5,7 +5,6 @@ from utils import current_year
 
 MAX_TEXT_LEN = 255
 MIN_YEAR = 1
-SLIDER_MIN_YEAR = 1900
 
 class SearchValidationError(ValueError):
     pass
@@ -53,9 +52,6 @@ def _parse_year_range(raw_min: str, raw_max: str):
             min_year = int(raw_min.strip())
         except ValueError as e:
             raise SearchValidationError("Invalid year. Must be an integer.") from e
-
-    if min_year == SLIDER_MIN_YEAR:
-        min_year = MIN_YEAR
 
     if min_year < MIN_YEAR:
         raise SearchValidationError(f"Minimum year must be at least {MIN_YEAR}.")
