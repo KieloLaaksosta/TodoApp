@@ -4,7 +4,8 @@
 
 {% block content %}
 
-<form action="/parse_metadata" method="post" class="search-form">
+<div class="doi-container">
+<form action="/parse_metadata" method="post">
   Search by DOI
   <div class="search-bar">
   <input id="doi" name="doi" placeholder="Paste a DOI">
@@ -14,7 +15,7 @@
   </div>
 </form>
 
-<form action="/search_acm" method="post" class="search-form">
+<form action="/search_acm" method="post">
     Search by ACM URL
     <div class="search-bar">
     <input id="acm_url" name="url" placeholder="Paste ACM URL">
@@ -23,6 +24,7 @@
     <button id="acm_search" type="submit" class="submit-button">search</button>
     </div>
 </form>
+</div>
 
 <div class="form-container">
 
