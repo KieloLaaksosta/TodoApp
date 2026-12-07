@@ -168,6 +168,7 @@ tbody tr:hover {
 input[type="checkbox"] {
   width: 25px;
   height: 25px;
+  cursor: pointer;
 }
 
 
