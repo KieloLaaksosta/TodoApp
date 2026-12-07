@@ -42,21 +42,13 @@
             </select>
         </div>
 
-        <div class="form-field year-range-field">
-            <div class="year-range-header">
-                <span>Year range:</span>
-                <output id="year-range-display" aria-live="polite">
-                    <span id="year-min-label">{{ year_min | default('1900') }}</span> – <span id="year-max-label">{{
-                        year_max | default(current_year) }}</span>
-                </output>
-            </div>
-
-            <div class="dual-range" data-min="1900" data-max="{{ current_year }}">
-                <label for="year_min" class="visually-hidden">Min year</label>
-                <input type="range" id="year_min" name="year_min" min="1900" max="{{ current_year }}" step="1"
-                    value="{{ year_min | default('1900') }}" class="range-input range-min">
-                <label for="year_max" class="visually-hidden">Max year</label>
-                <input type="range" id="year_max" name="year_max" min="1900" max="{{ current_year }}" step="1"
+        <div class="form-field">
+            <div class="dual-range" data-min="1" data-max="{{ current_year }}">
+                <label for="year_min">Min year</label>
+                <input type="number" id="year_min" name="year_min" min="1" max="{{ current_year }}" step="1"
+                    value="{{ year_min | default('1') }}" class="range-input range-min">
+                <label for="year_max">Max year</label>
+                <input type="number" id="year_max" name="year_max" min="1" max="{{ current_year }}" step="1"
                     value="{{ year_max | default(current_year) }}" class="range-input range-max">
             </div>
         </div>
@@ -67,13 +59,6 @@
     (() => {
         const minInput = document.getElementById("year_min");
         const maxInput = document.getElementById("year_max");
-        const minLabel = document.getElementById("year-min-label");
-        const maxLabel = document.getElementById("year-max-label");
-        const fill = document.getElementById("year-range-fill");
-
-        function formatYearLabel(year) {
-            return year === 1900 ? "1" : String(year);
-        }
 
         function syncYearRange(changed) {
             if (!minInput || !maxInput) return;
@@ -90,9 +75,6 @@
                     minInput.value = String(minVal);
                 }
             }
-
-            if (minLabel) minLabel.textContent = formatYearLabel(minVal);
-            if (maxLabel) maxLabel.textContent = maxVal;
         }
 
         minInput?.addEventListener("input", () => syncYearRange("min"));

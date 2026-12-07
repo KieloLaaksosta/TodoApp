@@ -9,7 +9,8 @@ Smart Search Extends When Advanced Is Clicked
     Click    text=Advanced
     Get Url    ^=    ${HOME_URL}/
     Page Should Contain Text    Searched field
-    Page Should Contain Text    Year range
+    Page Should Contain Text    Min year
+    Page Should Contain Text    Max year
     Page Should Contain Text    Reference type
 
 Filter By Reference Type Finds Only Matching Articles
