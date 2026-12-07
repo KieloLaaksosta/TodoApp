@@ -1,14 +1,25 @@
 import re
 import requests
 
-def valid_acm(url):
-    prefix='https://dl.acm.org/doi/'
-    if not url.startswith(prefix) or not url[len(prefix):].strip():
-        raise ValueError('Invalid ACM URL')
+def valid_url(url):
+    prefix_acm = 'https://dl.acm.org/doi/'
+    prefix_doiorg = 'https://doi.org/'
+
+    if url.startswith(prefix_acm):
+        if not url[len(prefix_acm):].strip():
+            raise ValueError('Invalid ACM URL')
+        return prefix_acm
+
+    if url.startswith(prefix_doiorg):
+        if not url[len(prefix_doiorg):].strip():
+            raise ValueError('Invalid DOI URL')
+        return prefix_doiorg
+
+    raise ValueError('Undefined URL')
 
 def extract_doi(url):
-    valid_acm(url)
-    doi=url.split('/doi/')[1]
+    prefix=valid_url(url)
+    doi=url.split(prefix,1)[1]
     return doi
 
 def valid_doi(doi):
