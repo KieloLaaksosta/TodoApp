@@ -65,7 +65,7 @@
         <th scope="column"></th>
       </tr>
     </thead>
-    <tbody>
+    <tbody id="references">
       {% for ref in references %}
       <tr>
         <td><input type="checkbox" id="{{ ref.key }}" value="{{ ref.key }}" name="selected" class="ref-checkbox"></td>
@@ -84,6 +84,59 @@
     </tbody>
   </table>
 </form>
+
+<script>
+  (() => {
+    const tbody = document.getElementById("references");
+    const sortButtons = document.querySelectorAll(".sort-button");
+    if (!tbody) return;
+
+    function getSortValue(row, columnIndex, sortType) {
+      const cell = row.children[columnIndex];
+      const text = (cell ? cell.textContent : "").trim();
+
+      if (sortType === "number") {
+        const year = Number(text);
+        return Number.isNaN(year) ? -Infinity : year;
+      }
+
+      return text.toLowerCase();
+    }
+
+    function sortRows(columnIndex, sortType, direction) {
+      const rows = Array.from(tbody.querySelectorAll("tr"));
+
+      rows.sort((rowA, rowB) => {
+        const valA = getSortValue(rowA, columnIndex, sortType);
+        const valB = getSortValue(rowB, columnIndex, sortType);
+
+        let comparison = 0;
+        if (sortType === "number") {
+          comparison = valA - valB;
+        } else {
+          comparison = valA.localeCompare(valB, undefined, { numeric: true });
+        }
+
+        return direction === "asc" ? comparison : -comparison;
+      });
+
+      rows.forEach((row) => tbody.appendChild(row));
+    }
+
+    sortButtons.forEach((button) => {
+      button.addEventListener("click", () => {
+        const headerCell = button.closest("th");
+        if (!headerCell) return;
+
+        const columnIndex = Number(headerCell.dataset.columnIndex);
+        const sortType = headerCell.dataset.sortType || "text";
+        const direction = button.dataset.dir;
+
+        sortRows(columnIndex, sortType, direction);
+      });
+    });
+  })();
+</script>
 
 <script>
   (() => {
