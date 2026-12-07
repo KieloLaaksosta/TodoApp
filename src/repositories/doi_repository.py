@@ -50,14 +50,21 @@ def get_authors(json_file):
     return ' and '.join(authors)
 
 def get_optional_fields(ref_type, json_file):
-    if ref_type=='article':
+    article_types=('journal-article', 'proceedings-article')
+    book_types=('book', 'monograph', 'edited-book', 'reference-book', 'book-chapter')
+
+    if ref_type in article_types:
         return {
+            "type": 'article',
             "journal": json_file.get('container-title',[None])[0],
             "volume": json_file.get('volume'),
             "pages": json_file.get('page')
         }
-    if ref_type=='book':
-        return {"publisher": json_file.get('publisher')}
+    if ref_type in book_types:
+        return {
+            "type": 'book',
+            "publisher": json_file.get('publisher')
+            }
     return {}
 
 def get_metadata(doi):
@@ -67,10 +74,9 @@ def get_metadata(doi):
 
     json_file=get_json_file(request_url)
 
-    ref_type=json_file['type'].split('-')[-1]
+    ref_type=json_file['type']
 
     metadata={
-        "type": ref_type,
         "author": get_authors(json_file),
         "title": (json_file.get('title') or [None])[0],
         "year": (json_file.get('published', {}).get('date-parts') or [[None]])[0][0],
