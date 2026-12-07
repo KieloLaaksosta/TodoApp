@@ -3,7 +3,8 @@
 <form action="/search" method="get" class="search-form">
     <div class="search-bar">
         <div class="form-field">
-            <input type="text" id="search" name="search" value="" maxlength="255" placeholder="filter...">
+            <input type="text" id="search" name="search" value="{{ search_query | default('') }}"" maxlength=" 255"
+                placeholder="filter...">
         </div>
         <div class="form-actions">
             <button type="submit" class="submit-button">
@@ -22,8 +23,8 @@
             <select id="reference_type" name="reference_type">
                 <option value="all" {% if reference_type | default('all')=='all' %}selected{% endif %}>all</option>
                 {% for ref_type in ref_types %}
-                <option value="{{ ref_type.key }}">{{
-                    ref_type.display_name }}
+                <option value="{{ ref_type.key }}" {% if reference_type==ref_type.key %}selected{% endif %}>
+                    {{ ref_type.display_name }}
                 </option>
                 {% endfor %}
             </select>
@@ -34,7 +35,9 @@
             <select id="searched_field" name="searched_field">
                 <option value="all" {% if searched_field | default('all')=='all' %}selected{% endif %}>all</option>
                 {% for field in fields %}
-                <option value="{{ field.key }}">{{ field.display_name }}</option>
+                <option value="{{ field.key }}" {% if searched_field==field.key %}selected{% endif %}>
+                    {{ field.display_name }}
+                </option>
                 {% endfor %}
             </select>
         </div>
@@ -43,17 +46,18 @@
             <div class="year-range-header">
                 <span>Year range:</span>
                 <output id="year-range-display" aria-live="polite">
-                    <span id="year-min-label"> 1900 </span> – <span id="year-max-label">{{ current_year }}</span>
+                    <span id="year-min-label">{{ year_min | default('1900') }}</span> – <span id="year-max-label">{{
+                        year_max | default(current_year) }}</span>
                 </output>
             </div>
 
             <div class="dual-range" data-min="1900" data-max="{{ current_year }}">
                 <label for="year_min" class="visually-hidden">Min year</label>
                 <input type="range" id="year_min" name="year_min" min="1900" max="{{ current_year }}" step="1"
-                    value="1900" class="range-input range-min">
+                    value="{{ year_min | default('1900') }}" class="range-input range-min">
                 <label for="year_max" class="visually-hidden">Max year</label>
                 <input type="range" id="year_max" name="year_max" min="1900" max="{{ current_year }}" step="1"
-                    value="{{ current_year }}" class="range-input range-max">
+                    value="{{ year_max | default(current_year) }}" class="range-input range-max">
             </div>
         </div>
     </div>

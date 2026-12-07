@@ -46,16 +46,8 @@ def render_home():
         references=references,
         ref_types=REF_TYPES.values(),
         fields=FIELDS.values(),
-        current_year=current_year()
-    )
-
-@app.route("/new_reference")
-def new_reference():
-    return render_template(
-        "new_reference.html",
         current_year=current_year(),
-        ref_types=REF_TYPES.values(),
-        metadata={}
+        has_advanced=False
     )
 
 @app.route("/search", methods=["GET"])
@@ -68,12 +60,33 @@ def reference_search():
 
     references = search_references(search)
 
+    search_query = request.args.get("search", "")
+    reference_type = request.args.get("reference_type", "all")
+    searched_field = request.args.get("searched_field", "all")
+    year_min = request.args.get("year_min", "1900")
+    year_max = request.args.get("year_max", str(current_year()))
+
     return render_template(
         "index.html",
         references=references,
         ref_types=REF_TYPES.values(),
         fields=FIELDS.values(),
-        current_year=current_year()
+        current_year=current_year(),
+        search_query=search_query,
+        reference_type=reference_type,
+        searched_field=searched_field,
+        year_min=year_min,
+        year_max=year_max,
+        has_advanced=True
+    )
+
+@app.route("/new_reference")
+def new_reference():
+    return render_template(
+        "new_reference.html",
+        current_year=current_year(),
+        ref_types=REF_TYPES.values(),
+        metadata={}
     )
 
 @app.route("/add_reference", methods=["POST"])
