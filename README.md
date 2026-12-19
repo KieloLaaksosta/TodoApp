@@ -7,6 +7,8 @@
 - [Product backlog](https://github.com/users/KieloLaaksosta/projects/1/)  
 - [Pelisäännöt](https://github.com/KieloLaaksosta/TodoApp/blob/main/pelisaannot.md)
 
+-[Raportti](https://github.com/KieloLaaksosta/TodoApp/blob/main/ohtu_raportti.pdf)
+
 ### Definition of done  
 - toiminto vastaa kuvausta ja toimii
 - koodi on helppolukuista ja ylläpidettävää
